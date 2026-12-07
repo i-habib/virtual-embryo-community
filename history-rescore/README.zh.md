@@ -12,6 +12,8 @@ E10.5 任务 1、E7.5 胚胎、E8.5 心脏插值、E10.5 心脏外推以及 Gata
 
 这些信息是选择两次最终测试提交的依据。测试阶段不提供任何反馈，因此提交历史是唯一可用的证据。
 
+无需安装 veckit 即可离线运行的示例：`python3 examples/fictional_rank_check.py`（数字均为虚构）。保存的演示报告位于 `demo/results_full/RESCORE.md` 与 `demo/results_board/RESCORE.md`。以英文 README 为准。
+
 相关工具：[vec_local_score](https://github.com/xxx12e/vec-community-kit)（位于 vec-community-kit 中）在伪划分（pseudo split）上实现了评分协议，本工具不重复这一范围。[vecbench](https://github.com/AJK0921/vecbench) 对本地留出集与排行榜做秩相关分析，本工具则对团队已提交的文件做同类的秩检查。
 
 ## 环境要求

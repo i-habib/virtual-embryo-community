@@ -1,0 +1,12 @@
+{
+  "schema": "toy-results/1",
+  "run": {"name": "toy-run-a", "seed": 7},
+  "metrics": {
+    "accuracy": 0.8125,
+    "loss": 0.44120000001,
+    "per_class": [0.75, 0.9, 0.8]
+  },
+  "labels": ["alpha", "beta"],
+  "passed": true,
+  "notes": null
+}

@@ -11,6 +11,12 @@ The validation answers for E10.5 T1, E7.5 embryo, E8.5 heart interpolation, E10.
 
 These are the inputs for choosing the two final test submissions. The test phase gives no feedback, so the history is the only evidence available.
 
+## Start here
+
+- [demo/results_full/RESCORE.md](demo/results_full/RESCORE.md) and [demo/results_board/RESCORE.md](demo/results_board/RESCORE.md): the saved reports of the synthetic demo at the bottom of this page. Their board scores are invented, so they show the report format and the arithmetic, not real results.
+- [examples/fictional_rank_check.py](examples/fictional_rank_check.py): an offline example that needs only the Python standard library. It uses invented numbers and prints the same two summary lines as the report (local minus board mean and sd, and Spearman rho). Run it with `python3 examples/fictional_rank_check.py`.
+- [rescore.py](rescore.py) is the tool, and [test_rescore.py](test_rescore.py) its tests. CI runs the tests with `python -m pytest -q` (see `.github/workflows/small-tools-ci.yml`).
+
 Related tools: [vec_local_score](https://github.com/xxx12e/vec-community-kit) (in vec-community-kit) implements the scorer protocol on pseudo splits, and this tool does not repeat that scope. [vecbench](https://github.com/AJK0921/vecbench) rank-correlates local holdouts with the board, and this tool applies the same kind of rank check to the files a team has already submitted.
 
 ## Requirements
@@ -111,7 +117,7 @@ How to read the numbers. A small local minus board difference means that the loc
 PY=python3 ./demo/run_demo.sh
 ```
 
-Results from the run used for this README:
+Results from the run used for this README (the saved reports in `demo/results_full/` and `demo/results_board/`):
 
 - Full protocol, 5 files scored: local minus board mean 0.04, sd 0.23. The seed sd of the local headline averages 0.13. Spearman rank correlation 0.975 (n=5).
 - Board protocol at fraction 0.5, 5 files scored: local minus board mean 0.34, sd 0.50. The seed sd of the local headline averages 1.09. Spearman 0.975 (n=5).
@@ -123,4 +129,4 @@ Notes on these numbers:
 - The spatial metrics `d2_shape`, `occupancy_dice` and `scale_log_ratio` do not change across these predictions, so their rank correlations are `n/a`.
 - Row 6 has a blank board and row 7 names a file that is not on disk. The report lists both under coverage.
 
-The demo writes its generated files into `demo/`. The folder `demo/data/` and the generated results are not committed.
+The demo writes its generated files into `demo/`. `demo/data/`, `demo/team_files/` and `demo/submissions.csv` are not committed. The two `RESCORE.md` files under `demo/results_full/` and `demo/results_board/` are saved copies of the reports from the run quoted above (generated 2026-10-14). Real runs write to `results/`, which is git-ignored.

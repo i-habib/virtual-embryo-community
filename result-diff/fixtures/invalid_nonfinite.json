@@ -1,0 +1,4 @@
+{
+  "schema": "toy-results/1",
+  "metrics": {"accuracy": NaN, "loss": 0.4412}
+}

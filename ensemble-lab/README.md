@@ -11,6 +11,8 @@ The experiments use the organizers' public mini examples. They do not use leader
 - **[ATLAS_RESULTS.md](ATLAS_RESULTS.md)** — comparisons across ensemble methods, parent-file diagnostics, and organizer-defined control pairs.
 - **[REGIME_RESULTS.md](REGIME_RESULTS.md)** — 5×5 grids showing where mean graft, quantile graft, and spatial transplant keep helping as both parents get worse.
 - **[RESULTS.md](RESULTS.md)** — small exact checks showing what each operation preserves.
+- **[regime_results/summary.json](regime_results/summary.json)** — the 5×5 grid counts quoted below. The grid has 25 points. The point where both parents are exact is left out, which leaves 24.
+- **[examples/fictional_graft_demo.py](examples/fictional_graft_demo.py)** — an offline demo of mean graft and quantile graft on invented numbers. It needs only numpy and reproduces none of the results above.
 
 ## What the expanded run found
 
@@ -96,6 +98,16 @@ All studies pin:
 ```text
 aristoteleo/veckit@46d41e63f42a9aab815db20b742feeccd249cb17
 ```
+
+The sibling [history-rescore](../history-rescore/) folder pins a different veckit commit (`cc3859a`), so its scores are not directly comparable with these.
+
+### Offline demo (numpy only, invented numbers)
+
+```bash
+python examples/fictional_graft_demo.py
+```
+
+This re-implements the two rules on invented numbers and checks their defining properties. It does not call the production code in [submission-blender](../submission-blender/), which needs AnnData, SciPy and scikit-learn.
 
 GitHub Actions reruns the studies and commits the result tables and figures.
 

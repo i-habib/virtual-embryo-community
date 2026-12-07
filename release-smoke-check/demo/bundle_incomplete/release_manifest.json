@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "release": "Toy Predictor demo 0.1 (fictional)",
+  "entries": [
+    {"path": "README.md", "kind": "readme"},
+    {"path": "LICENSE.txt", "kind": "license"},
+    {"path": "data/tiny_input.csv", "kind": "fixture", "sha256": "9da87f4c06caf9d363af0e4020a83da010ec2226c69f8846b78184dc74368c14"},
+    {"path": "expected/tiny_output.csv", "kind": "expected_output"},
+    {"path": "environment.txt", "kind": "environment"}
+  ]
+}
