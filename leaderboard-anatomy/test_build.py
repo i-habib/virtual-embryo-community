@@ -1,4 +1,5 @@
 """Tests for build.py on a small synthetic board. Run: python -m pytest -q test_build.py"""
+import json
 import math
 
 import pytest
@@ -144,3 +145,19 @@ def test_history_chart_draws_one_path_per_rank():
 def test_fmt_utc():
     assert B.fmt_utc("2026-10-15T00:47:50+00:00") == "2026-10-15 00:47 UTC"
     assert B.fmt_utc("not a date") == "not a date"
+
+
+def test_overall_matches_validation_split_and_board_date(tmp_path, monkeypatch):
+    monkeypatch.setattr(B, "SNAP_ROOT", tmp_path)
+    for date, split in [
+        ("2026-10-25", "val"),
+        ("2026-10-27", "val"),
+        ("2026-10-28", "test"),
+    ]:
+        folder = tmp_path / date
+        folder.mkdir()
+        (folder / "overall.json").write_text(json.dumps({"split": split}), encoding="utf-8")
+
+    assert B.load_overall() == ("2026-10-27", {"split": "val"})
+    assert B.load_overall("2026-10-26") == ("2026-10-25", {"split": "val"})
+    assert B.load_overall("2026-10-24") is None

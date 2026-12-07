@@ -171,11 +171,16 @@ def load_series(key: str) -> List[Tuple[str, Dict[str, Any]]]:
     return out
 
 
-def load_overall() -> Optional[Tuple[str, Dict[str, Any]]]:
+def load_overall(before_or_on: str | None = None) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """Latest archived validation overall file on or before the board date."""
     for d in reversed(snapshot_dates()):
+        if before_or_on is not None and d > before_or_on:
+            continue
         p = SNAP_ROOT / d / "overall.json"
         if p.is_file():
-            return d, json.loads(p.read_text(encoding="utf-8"))
+            overall = json.loads(p.read_text(encoding="utf-8"))
+            if overall.get("split") == "val":
+                return d, overall
     return None
 
 
@@ -388,7 +393,10 @@ def render_board(key: str, label: str, specs: Dict[str, Dict[str, Any]], overall
     med10_map = {k: stats[k]["median10"] for k in metrics}
     chk = headline_check(rows, metrics)
     tm = track_medians(ranked)
-    ov_text = f" The overall file lists {n_scored} teams with a score on this board." if n_scored else ""
+    ov_text = (
+        f" The validation overall file from {overall[0]} lists {n_scored} teams with a score on this board."
+        if overall is not None and n_scored is not None else ""
+    )
 
     out = [f'<section id="{sid}" data-board="{esc(key)}">']
     out.append(f'<h2>{esc(label)}</h2>')
@@ -550,7 +558,7 @@ def main() -> int:
         if not series:
             sections.append(render_missing(key, label))
             continue
-        sections.append(render_board(key, label, specs, overall, series, lookup))
+        sections.append(render_board(key, label, specs, load_overall(series[-1][0]), series, lookup))
         print(f"built  {key}: {len(series[-1][1]['rows'])} rows from {series[-1][0]}, {len(series)} snapshot(s)")
 
     built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")

@@ -46,6 +46,8 @@ A daily GitHub Actions job (06:00 UTC, `.github/workflows/leaderboard-anatomy.ym
 - **Board row cap.** Every board endpoint returns exactly the top 200 teams (ranks 1 to 200). The `limit`, `page`, `offset` and `per_page` parameters change nothing. `overall` lists more teams with a score on each board: 316 on T1, 246 on T2 heart interpolation, 249 on T2 heart extrapolation, 257 on T2 embryo interpolation, 230 on T3. Top-10, top-20 and top-50 statistics are unaffected. The team lookup covers the top 200 only.
 - **Counts on 2026-10-15**: 200 rows on each of the five boards.
 
+The summary uses the most recent saved validation overall file on or before each board snapshot. The page labels the source date. See the [phase audit](../public-board-release-audit/) for the changes in row meaning across the P2 and P3 transition.
+
 ## Limits
 
 - Validation-phase boards only. Skill values are as the board reports them.

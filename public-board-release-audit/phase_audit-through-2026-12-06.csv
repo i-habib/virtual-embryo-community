@@ -1,0 +1,53 @@
+date_utc,phase,phase_label,split,shows_scores,task,updated_at,gap_days_since_previous,rows_teams,board_keys,phase_changed_from_previous,carried_from_previous,new_vs_previous,gone_vs_previous
+2026-10-15,p2,P2 · Baselines released,val,True,,2026-10-15T00:47:52+00:00,,367,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,,,,
+2026-10-16,p2,P2 · Baselines released,val,True,,2026-10-16T10:50:44+00:00,1,374,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,361,13,6
+2026-10-17,p2,P2 · Baselines released,val,True,,2026-10-17T10:14:55+00:00,1,385,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,373,12,1
+2026-10-18,p2,P2 · Baselines released,val,True,,2026-10-18T10:30:21+00:00,1,385,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,383,2,2
+2026-10-19,p2,P2 · Baselines released,val,True,,2026-10-19T12:20:08+00:00,1,390,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,383,7,2
+2026-10-20,p2,P2 · Baselines released,val,True,,2026-10-20T11:00:26+00:00,1,400,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,390,10,0
+2026-10-21,p2,P2 · Baselines released,val,True,,2026-10-21T11:17:27+00:00,1,407,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,398,9,2
+2026-10-22,p2,P2 · Baselines released,val,True,,2026-10-22T11:16:23+00:00,1,415,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,406,9,1
+2026-10-23,p2,P2 · Baselines released,val,True,,2026-10-23T11:07:39+00:00,1,417,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,412,5,3
+2026-10-24,p2,P2 · Baselines released,val,True,,2026-10-24T10:24:22+00:00,1,426,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,410,16,7
+2026-10-25,p2,P2 · Baselines released,val,True,,2026-10-25T10:52:01+00:00,1,430,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,422,8,4
+2026-10-26,p2,P2 · Baselines released,val,True,,2026-10-26T12:22:34+00:00,1,432,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,427,5,3
+2026-10-27,p2,P2 · Baselines released,val,True,,2026-10-27T11:42:54+00:00,1,436,T1:val;T2:embryo:val_interp;T2:heart:val_extrap;T2:heart:val_interp;T3:gata4,no,430,6,2
+2026-10-28,p3,P3 · Final test phase,test,True,,2026-10-28T12:16:04+00:00,1,23,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,yes,21,2,415
+2026-10-29,p3,P3 · Final test phase,test,True,,2026-10-29T12:25:38+00:00,1,36,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,23,13,0
+2026-10-30,p3,P3 · Final test phase,test,True,,2026-10-30T12:16:42+00:00,1,48,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,36,12,0
+2026-10-31,p3,P3 · Final test phase,test,True,,2026-10-31T11:48:00+00:00,1,52,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,48,4,0
+2026-11-01,p3,P3 · Final test phase,test,True,,2026-11-01T12:47:19+00:00,1,60,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,51,9,1
+2026-11-02,p3,P3 · Final test phase,test,True,,2026-11-02T14:56:23+00:00,1,62,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,60,2,0
+2026-11-03,p3,P3 · Final test phase,test,True,,2026-11-03T13:45:30+00:00,1,70,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,62,8,0
+2026-11-04,p3,P3 · Final test phase,test,True,,2026-11-04T13:53:32+00:00,1,80,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,70,10,0
+2026-11-05,p3,P3 · Final test phase,test,True,,2026-11-05T14:08:00+00:00,1,92,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,80,12,0
+2026-11-06,p3,P3 · Final test phase,test,True,,2026-11-06T13:51:52+00:00,1,103,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,92,11,0
+2026-11-07,p3,P3 · Final test phase,test,True,,2026-11-07T12:35:24+00:00,1,110,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,103,7,0
+2026-11-08,p3,P3 · Final test phase,test,True,,2026-11-08T12:52:47+00:00,1,115,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,110,5,0
+2026-11-09,p3,P3 · Final test phase,test,True,,2026-11-09T15:25:10+00:00,1,122,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,115,7,0
+2026-11-10,p3,P3 · Final test phase,test,True,,2026-11-10T14:28:02+00:00,1,127,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,122,5,0
+2026-11-11,p3,P3 · Final test phase,test,True,,2026-11-11T13:41:36+00:00,1,142,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,127,15,0
+2026-11-12,p3,P3 · Final test phase,test,True,,2026-11-12T14:45:20+00:00,1,153,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,141,12,1
+2026-11-13,p3,P3 · Final test phase,test,True,,2026-11-13T14:02:36+00:00,1,160,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,152,8,1
+2026-11-14,p3,P3 · Final test phase,test,True,,2026-11-14T13:04:52+00:00,1,171,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,160,11,0
+2026-11-15,p3,P3 · Final test phase,test,True,,2026-11-15T13:33:12+00:00,1,174,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,170,4,1
+2026-11-16,p3,P3 · Final test phase,test,True,,2026-11-16T15:00:01+00:00,1,192,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,172,20,2
+2026-11-17,p3,P3 · Final test phase,test,True,,2026-11-17T15:37:15+00:00,1,204,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,192,12,0
+2026-11-18,p3,P3 · Final test phase,test,True,,2026-11-18T15:14:05+00:00,1,220,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,200,20,4
+2026-11-19,p3,P3 · Final test phase,test,True,,2026-11-19T15:22:06+00:00,1,241,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,220,21,0
+2026-11-20,p3,P3 · Final test phase,test,True,,2026-11-20T15:00:06+00:00,1,265,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,240,25,1
+2026-11-21,p3,P3 · Final test phase,test,True,,2026-11-21T14:20:37+00:00,1,294,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,265,29,0
+2026-11-22,p3,P3 · Final test phase,test,True,,2026-11-22T14:11:28+00:00,1,326,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,291,35,3
+2026-11-23,p3,P3 · Final test phase,test,True,,2026-11-23T17:32:44+00:00,1,350,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,307,43,19
+2026-11-24,p3,P3 · Final test phase,test,True,,2026-11-24T17:04:46+00:00,1,418,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,345,73,5
+2026-11-25,p3,P3 · Final test phase,test,True,,2026-11-25T16:54:48+00:00,1,509,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,395,114,23
+2026-11-26,closed,Submissions closed,test,True,,2026-11-26T16:31:10+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,yes,477,108,32
+2026-11-27,closed,Submissions closed,test,True,,2026-11-27T16:16:49+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-11-28,closed,Submissions closed,test,True,,2026-11-28T15:10:40+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-11-29,closed,Submissions closed,test,True,,2026-11-29T15:13:13+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-11-30,closed,Submissions closed,test,True,,2026-11-30T18:33:13+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-12-02,closed,Submissions closed,test,True,,2026-12-02T01:26:19+00:00,2,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-12-03,closed,Submissions closed,test,True,,2026-12-03T06:27:44+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-12-04,closed,Submissions closed,test,True,,2026-12-04T14:26:42+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-12-05,closed,Submissions closed,test,True,,2026-12-05T15:17:39+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
+2026-12-06,closed,Submissions closed,test,True,,2026-12-06T15:20:53+00:00,1,585,T1:test;T2:embryo:test_interp;T2:heart:test_extrap;T3:bcatenin,no,585,0,0
