@@ -76,6 +76,10 @@ circle{fill-opacity:.85}
 .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 12px;vertical-align:0}
 input[type=search]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);padding:6px 8px;width:min(100%,380px)}
 .lookup-out{margin-top:10px}
+details.data{margin-top:10px}
+details.data summary{cursor:pointer;font-size:13px;color:var(--muted)}
+details.data table{margin-top:6px}
+caption{caption-side:top;text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
 footer{margin-top:48px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px;color:var(--muted)}
 """
 
@@ -111,7 +115,9 @@ JS = """
       var table = el("table");
       var thead = el("tr");
       ["Metric", "Weight", "Team skill", "Top-10 median", "Points behind"].forEach(function (h, i) {
-        thead.appendChild(el("th", h, i ? "n" : null));
+        var th = el("th", h, i ? "n" : null);
+        th.setAttribute("scope", "col");
+        thead.appendChild(th);
       });
       table.appendChild(el("thead")).appendChild(thead);
       var tbody = el("tbody");
@@ -318,7 +324,27 @@ def strip_svg(label: str, team_points: List[Tuple[str, str, float]], med10: floa
         parts.append(f'<text x="{X(v):.1f}" y="60" text-anchor="{anchor}">{v}</text>')
     body = "".join(parts)
     return (
-        f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}: team skills, top 50">{body}</svg>'
+        f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}: skill of each top 50 team. '
+        f'The values are in the data table for this board.">{body}</svg>'
+    )
+
+
+def data_disclosure(summary: str, caption: str, head: List[str], rows: List[List[str]], numeric_from: int = 1) -> str:
+    """Text equivalent of a chart: a closed disclosure (keyboard and screen-reader reachable) holding a real table.
+
+    Cells must already be escaped. Columns from index numeric_from on are right-aligned.
+    """
+    def cls(i: int) -> str:
+        return ' class="n"' if i >= numeric_from else ""
+    th = "".join('<th scope="col"' + cls(i) + ">" + esc(h) + "</th>" for i, h in enumerate(head))
+    body = "".join(
+        "<tr>" + "".join("<td" + cls(i) + ">" + c + "</td>" for i, c in enumerate(r)) + "</tr>"
+        for r in rows
+    )
+    return (
+        f'<details class="data"><summary>{esc(summary)}</summary>'
+        f'<div class="scroll" tabindex="0" role="region" aria-label="{esc(caption)}"><table><caption>{esc(caption)}</caption>'
+        f'<thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div></details>'
     )
 
 
@@ -358,7 +384,8 @@ def history_svg(series: List[Tuple[str, Dict[str, Any]]]) -> str:
     for (d, _), dt_ in zip(series, dates):
         off = (dt_ - dates[0]).days
         parts.append(f'<text x="{X(off):.1f}" y="{y1 + 16}" text-anchor="middle">{esc(d[5:])}</text>')
-    return f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Headline of rank 1, 10 and 50 over snapshot dates">{"".join(parts)}</svg>'
+    return (f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Headline of rank 1, 10 and 50 over snapshot dates. '
+            f'The values are in the table below the chart.">{"".join(parts)}</svg>')
 
 
 # ---------- sections ----------
@@ -411,8 +438,10 @@ def render_board(key: str, label: str, specs: Dict[str, Dict[str, Any]], overall
                'headline points on which the top 20 differ. Saturated is the share of the top 50 at skill 99.5 or more. '
                'Headroom is what a team at the top-10 median could still add on that metric. Sorted by spread points.</p>')
     out.append('<div class="scroll"><table><thead><tr>'
-               '<th>Metric</th><th class="n">Weight</th><th class="n">Top-20 median</th><th class="n">Top-20 spread</th>'
-               '<th class="n">Spread points</th><th class="n">Saturated</th><th class="n">Headroom points</th>'
+               '<th scope="col">Metric</th><th scope="col" class="n">Weight</th><th scope="col" class="n">Top-20 median</th>'
+               '<th scope="col" class="n">Top-20 spread</th>'
+               '<th scope="col" class="n">Spread points</th><th scope="col" class="n">Saturated</th>'
+               '<th scope="col" class="n">Headroom points</th>'
                '</tr></thead><tbody>')
     for k in order:
         s = stats[k]
@@ -450,6 +479,15 @@ def render_board(key: str, label: str, specs: Dict[str, Dict[str, Any]], overall
         out.append(strip_svg(metrics[k]["label"], pts, stats[k]["median10"], floors[k]))
         out.append('</figure>')
     out.append('</div>')
+    strip_head = ["Rank", "Team", "Track"] + [metrics[k]["label"] for k in order]
+    strip_rows = [
+        [esc(r.get("rank", "")), esc(r["name"]), esc(r.get("track", ""))] + [f1(skill(r, k)) for k in order]
+        for r in top50
+    ]
+    out.append(data_disclosure(
+        "Data behind the strip plots: skill of each top 50 team",
+        f"Skill per metric for the top 50 on {key}, snapshot {date_s}. A missing value is shown as 0, as in the strips.",
+        strip_head, strip_rows, numeric_from=3))
 
     # 4. lookup
     out.append('<h3>Team lookup</h3>')
@@ -495,6 +533,14 @@ def render_board(key: str, label: str, specs: Dict[str, Dict[str, Any]], overall
     if len(series) > 1:
         out.append(f'<p class="small muted">Headline of rank 1, 10 and 50 by snapshot date, {esc(series[0][0])} to {esc(series[-1][0])}.</p>')
         out.append(history_svg(series))
+        hist_rows = []
+        for d, obj_ in series:
+            by_rank = {int(r["rank"]): float(r["headline"]) for r in obj_["rows"]}
+            hist_rows.append([esc(d)] + [f1(by_rank.get(r)) for r in (1, 10, 50)])
+        out.append(data_disclosure(
+            "Data behind the over-time chart: headline by snapshot date",
+            f"Headline of rank 1, 10 and 50 on each snapshot, {key}. n/a means the rank was not in that snapshot.",
+            ["Snapshot", "Rank 1", "Rank 10", "Rank 50"], hist_rows))
     else:
         out.append(f'<p class="small muted">One snapshot so far ({esc(date_s)}). This chart appears once a second '
                    f'daily snapshot exists.</p>')

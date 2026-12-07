@@ -28,7 +28,7 @@ A daily GitHub Actions job (06:00 UTC, `.github/workflows/leaderboard-anatomy.ym
 - **Headroom points**: (100 minus top-10 median skill) times weight.
 - **Points behind** (team lookup): (top-10 median skill minus team skill) times weight. Negative means the team is ahead on that metric. The top-10 median includes the team itself if it is in the top 10.
 - **Track medians**: median headline of the top 20 human teams and of the top 20 agent teams, each ranked within its track.
-- **Strip plots**: one dot per team in the top 50. Vertical position is a hash of the team name, so it is fixed from day to day and carries no meaning. The dashed line is the copy_last floor from the snapshot.
+- **Strip plots**: one dot per team in the top 50. Vertical position is a hash of the team name, so it is fixed from day to day and carries no meaning. The dashed line is the copy_last floor from the snapshot. Each strip's values are in a closed "Data behind the strip plots" table under the strips, and the over-time chart has a matching table, so the charts are readable without a mouse or by a screen reader.
 
 ## Checks and findings
 

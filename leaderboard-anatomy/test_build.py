@@ -121,6 +121,21 @@ def test_strip_svg_escapes_names_and_marks_tracks():
     assert 'class="floor"' in svg  # dashed floor line, styled by the page CSS
 
 
+def test_data_disclosure_is_closed_and_holds_a_real_table():
+    out = B.data_disclosure("Data behind X", "Caption <a>", ["Rank", "Team"], [["1", B.esc("team<1>")]], numeric_from=2)
+    assert out.startswith('<details class="data"><summary>Data behind X</summary>')
+    assert "<details open" not in out
+    assert '<th scope="col">Rank</th>' in out
+    assert "<caption>Caption &lt;a&gt;</caption>" in out
+    assert "<td>team&lt;1&gt;</td>" in out
+    assert 'class="n"' not in out  # no numeric columns in this table, so none right-aligned
+
+
+def test_strip_svg_points_to_the_data_table():
+    svg = B.strip_svg("Alpha", [("b", "human", 80.0)], 70.0, 50.0)
+    assert "data table for this board" in svg
+
+
 def test_skill_missing_value_counts_as_zero():
     assert B.skill({"metrics": {"alpha": None}}, "alpha") == 0.0
     assert B.skill({"metrics": {"alpha": float("nan")}}, "alpha") == 0.0
