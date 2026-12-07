@@ -1,0 +1,89 @@
+{
+  "environment": {
+    "machine": "aarch64",
+    "packages": {
+      "anndata": "0.12.19",
+      "h5py": "3.16.0",
+      "numpy": "2.5.5",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "vec-scorelens": "0.2.0",
+      "veckit": "0.1.1"
+    },
+    "python": "3.12.3",
+    "system": "Linux"
+  },
+  "inputs": {
+    "prediction": {
+      "original_rows_selected": 256,
+      "original_sha256": "db5b4cbed5231a500e2572ceb410e3a7e7f0b0b3763b61ac16e669ef231a6057",
+      "rewritten_rows_selected": 256,
+      "rewritten_sha256": "fea78ada6776b13a70e2b3c297c8e32582c7d3e04ca9f1a5085a91a111923be6",
+      "shape": [
+        960,
+        128
+      ],
+      "shared_rows_selected": 73
+    },
+    "reference": {
+      "original_rows_selected": 256,
+      "original_sha256": "256b75ea6ad79a0fd79cc89b04affc83b812651091adfbcbfa042676adf79023",
+      "rewritten_rows_selected": 256,
+      "rewritten_sha256": "a64e77018eb2dec723886823fde56f23097bf7f647376bcb9ecb1de573562ea4",
+      "shape": [
+        960,
+        128
+      ],
+      "shared_rows_selected": 70
+    },
+    "target": {
+      "original_rows_selected": 256,
+      "original_sha256": "68249cfc1623096502ae64af031c6e878de2a157bf73743d42842c790003a3e0",
+      "rewritten_rows_selected": 256,
+      "rewritten_sha256": "df0fe7a860b110c21f010094397049fee7021b2018355439fd434c03e2075de7",
+      "shape": [
+        960,
+        128
+      ],
+      "shared_rows_selected": 78
+    }
+  },
+  "original_metrics": {
+    "_de_chance": 0.0938,
+    "_de_chance_unif": 0.25,
+    "_de_raw": 0.75,
+    "_n_dn": 16,
+    "_n_up": 16,
+    "composition_JSD": 0.0018,
+    "de_direction": 0.7101,
+    "de_score": 0.7241,
+    "energy_distance": 2.68969,
+    "library_size_ratio": 0.993,
+    "mmd_u": 0.05925,
+    "pb_rel_err": 0.1004,
+    "pseudobulk_pearson": 0.7681,
+    "variance_ratio": 0.991,
+    "variogram": 0.023392
+  },
+  "rewritten_metrics": {
+    "_de_chance": 0.0938,
+    "_de_chance_unif": 0.25,
+    "_de_raw": 0.75,
+    "_n_dn": 16,
+    "_n_up": 16,
+    "composition_JSD": 0.0057,
+    "de_direction": 0.24,
+    "de_score": 0.7241,
+    "energy_distance": 2.7203,
+    "library_size_ratio": 0.999,
+    "mmd_u": 0.02907,
+    "pb_rel_err": 0.1012,
+    "pseudobulk_pearson": 0.7689,
+    "variance_ratio": 1.04,
+    "variogram": 0.023929
+  },
+  "same_file_metrics_equal": true,
+  "same_file_rows_equal": true,
+  "seed": 0
+}
