@@ -118,6 +118,8 @@ button.primary {
   border: 1px solid var(--accent); cursor: pointer;
 }
 .copy-status { color: var(--muted); min-height: 1.4em; margin: .4rem 0; }
+.card-export { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.card-export select { font: inherit; padding: .5rem; color: var(--ink); background: var(--card); }
 pre.recap {
   white-space: pre-wrap; word-wrap: break-word; background: var(--card); border: 1px solid var(--rule);
   padding: .8rem; font-size: .88rem; line-height: 1.5; max-width: 46rem; font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -517,6 +519,83 @@ work without it.</p></noscript>
     }
   }
 
+  function cardLines(t, w) {
+    var entries = t.windows[w.id] && t.windows[w.id].entries;
+    if (!entries || !entries.length) return [NOT_LISTED];
+    var last = entries[entries.length - 1];
+    return [
+      "Last listed: " + data.days[last[0]],
+      TRACK_NAMES[last[1]] + " rank #" + last[2] + "   ·   Total " + fmt(last[3]),
+      "T1 " + fmt(last[4]) + "   ·   T2 " + fmt(last[5]) + "   ·   T3 " + fmt(last[6])
+    ];
+  }
+
+  function downloadCard(t, w, status) {
+    var canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 630;
+    var context = canvas.getContext("2d");
+    if (!context || !canvas.toBlob) {
+      status.textContent = "This browser could not create the PNG.";
+      return;
+    }
+    context.fillStyle = "#121b2b";
+    context.fillRect(0, 0, 1200, 630);
+    context.fillStyle = "#b8f1dd";
+    context.font = "bold 25px system-ui, sans-serif";
+    context.fillText("VEC WRAPPED  /  ARCHIVED, NOT OFFICIAL", 64, 88);
+    context.fillStyle = "#ffffff";
+    context.font = "bold 64px system-ui, sans-serif";
+    var name = t.name;
+    if (context.measureText(name).width > 1072) {
+      var letters = Array.from(name);
+      while (letters.length && context.measureText(letters.join("") + "…").width > 1072) letters.pop();
+      name = letters.join("") + "…";
+    }
+    context.fillText(name, 64, 191);
+    context.font = "bold 34px system-ui, sans-serif";
+    context.fillText(w.title, 64, 264);
+    context.font = "25px system-ui, sans-serif";
+    context.fillText(w.start + " to " + w.end + " UTC", 64, 307);
+    cardLines(t, w).forEach(function (line, i) { context.fillText(line, 64, 382 + i * 42); });
+    context.fillStyle = "#b8f1dd";
+    context.font = "20px system-ui, sans-serif";
+    if (w.missing.length) {
+      context.fillText(w.missing.length + " missing archive day(s) in this window", 64, 534);
+    }
+    context.fillText("Source: github.com/i-habib/virtual-embryo-community/tree/main/vec-wrapped", 64, 584);
+    canvas.toBlob(function (blob) {
+      if (!blob) {
+        status.textContent = "This browser could not create the PNG.";
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = node("a", { href: url, download: "vec-wrapped-" + t.slug + "-" + w.id + ".png" });
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      status.textContent = "Archive card downloaded.";
+    }, "image/png");
+  }
+
+  function renderCardExport(t) {
+    var select = node("select", { id: "card-window" }, data.windows.map(function (w) {
+      return node("option", { value: w.id, text: w.title });
+    }));
+    var lastWindow = data.windows.filter(function (w) { return t.windows[w.id]; }).pop();
+    if (lastWindow) select.value = lastWindow.id;
+    var status = node("p", { className: "copy-status", role: "status" });
+    var button = node("button", { type: "button", className: "primary", text: "Download PNG card" });
+    button.addEventListener("click", function () {
+      var window = data.windows.find(function (w) { return w.id === select.value; });
+      if (window) downloadCard(t, window, status);
+    });
+    return node("div", { className: "card-export" }, [
+      node("label", { for: "card-window", text: "Card window" }), select, button, status
+    ]);
+  }
+
   function renderRecap(t) {
     var recap = composeRecap(t);
     var status = node("p", { className: "copy-status", role: "status" });
@@ -526,7 +605,8 @@ work without it.</p></noscript>
       node("h4", { id: "recap-h", text: "Copyable recap" }),
       node("p", { className: "note", text: "Plain text with the archive caveats included." }),
       btn, status,
-      node("pre", { className: "recap", tabindex: "0", text: recap })
+      node("pre", { className: "recap", tabindex: "0", text: recap }),
+      renderCardExport(t)
     ]);
   }
 

@@ -108,6 +108,8 @@ button.primary {
   border: 1px solid var(--accent); cursor: pointer;
 }
 .copy-status { color: var(--muted); min-height: 1.4em; margin: .4rem 0; }
+.card-export { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.card-export select { font: inherit; padding: .5rem; color: var(--ink); background: var(--card); }
 pre.recap {
   white-space: pre-wrap; word-wrap: break-word; background: var(--card); border: 1px solid var(--rule);
   padding: .8rem; font-size: .88rem; line-height: 1.5; max-width: 46rem; font-family: ui-monospace, Menlo, Consolas, monospace;

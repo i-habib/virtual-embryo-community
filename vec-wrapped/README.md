@@ -6,6 +6,8 @@ A static, offline recap of the Virtual Embryo public leaderboard, built from the
 
 Download [dist/index.html](dist/index.html) and open it in a browser. Search for a team to see its dated highlights and copy its recap. The archive predates the official results.
 
+Choose a period under **Card window** and download a 1200×630 PNG for a slide or recap. The card shows the last available value in that period, its date and track, and the archive source. A period in which the team was absent shows that no entry was listed. Use the dated table or copyable recap for the text version.
+
 [Clean-checkout reproduction report](../reproduction-case-study/REPORT.md) records a byte-for-byte rebuild and the environment used.
 
 ## Build and check

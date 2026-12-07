@@ -216,9 +216,9 @@
     "2026-12-01"
   ],
   "output": {
-    "bytes": 1314077,
+    "bytes": 1317664,
     "path": "index.html",
-    "sha256": "5ab2288691a6a19d626122c15901f5067ea4964b98bd557c0849470c4ae7ad99"
+    "sha256": "9991da60f6f64700053bce6a312e356a523bd78d81bcca62f3b50b6f731dae83"
   },
   "teams_searchable": 969,
   "windows": [
