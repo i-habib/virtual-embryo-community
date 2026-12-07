@@ -1,0 +1,7 @@
+{
+  "run": "toy-a",
+  "metrics": {
+    "loss_small": 2e-08,
+    "accuracy": 0.9
+  }
+}
