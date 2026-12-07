@@ -1,0 +1,167 @@
+{
+  "pins": {
+    "blend_before_8da0ce2": "86f37e550290bbf741b5f8147aae23c4afcee915",
+    "blend_after_8da0ce2": "8da0ce29e8c6548243d98585cdd45021594d97f6",
+    "blend_before_ac3ec95": "a22d2aaaf482dd3038cebb22fe530098530ee806",
+    "blend_after_ac3ec95": "ac3ec95502ee918d35d8afd8186d0ce533cd64c2",
+    "veckit_before": "46d41e63f42a9aab815db20b742feeccd249cb17",
+    "veckit_after": "cc3859ab2a2305efc4544815d3f44f660efa77d4"
+  },
+  "results": [
+    {
+      "case": "1",
+      "check": "before: identical cloud occupancy_dice below 1",
+      "expected": "< 1",
+      "observed": 0.5681818181818182,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "before: identical cloud sliced_wasserstein above 0",
+      "expected": "> 1e-8",
+      "observed": 0.036463858439800656,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "before: some canonical frames are left-handed",
+      "expected": ">= 1 of 200",
+      "observed": 105,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "after: no canonical frame is left-handed",
+      "expected": "0 of 200",
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "before: row-shuffled copies sometimes score below 1",
+      "expected": ">= 1 of 50",
+      "observed": 20,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "after: identical cloud occupancy_dice is 1",
+      "expected": "== 1",
+      "observed": 1.0,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "after: identical cloud sliced_wasserstein is 0",
+      "expected": "<= 1e-8",
+      "observed": 1.4635241859642523e-16,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "after: no row-shuffled copy scores below 1",
+      "expected": "0 of 50",
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "after: no proper z-rotation scores below 1",
+      "expected": "0 of 24",
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "before: which_veckit names the tree",
+      "expected": "contains git-46d41e6",
+      "observed": "result: ambiguous; these variants have byte-identical scoring modules and cannot be told apart: pypi-0.1.0, pypi-0.1.1, git-46d41e6",
+      "passed": true
+    },
+    {
+      "case": "1",
+      "check": "after: which_veckit names the tree",
+      "expected": "contains git-main-cc3859a",
+      "observed": "result: git-main-cc3859a",
+      "passed": true
+    },
+    {
+      "case": "2",
+      "check": "before: mean-graft exits 0 and writes the file",
+      "expected": "exit 0, file written",
+      "observed": "exit 0, written True",
+      "passed": true
+    },
+    {
+      "case": "2",
+      "check": "before: written file has negative entries",
+      "expected": "> 0",
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "case": "2",
+      "check": "pinned veckit refuses the before output",
+      "expected": "accepted false",
+      "observed": "prediction.X contains negative values; metrics expect log-normalized nonnegative",
+      "passed": true
+    },
+    {
+      "case": "2",
+      "check": "after: mean-graft refuses without --clip-min",
+      "expected": "exit != 0, no file, message",
+      "observed": "exit 1, written False",
+      "passed": true
+    },
+    {
+      "case": "2",
+      "check": "after: --clip-min 0 writes a nonnegative file",
+      "expected": "exit 0, 0 negatives",
+      "observed": "exit 0, negatives 0",
+      "passed": true
+    },
+    {
+      "case": "2",
+      "check": "pinned veckit accepts the clipped output",
+      "expected": "accepted true",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "case": "3",
+      "check": "before: spatial transplant test at its pinned revision",
+      "expected": "failed (threshold 1e-4)",
+      "observed": "1 failed in 1.45s",
+      "passed": true
+    },
+    {
+      "case": "3",
+      "check": "after: spatial transplant test at its pinned revision",
+      "expected": "passed",
+      "observed": "1 passed in 1.46s",
+      "passed": true
+    },
+    {
+      "case": "3",
+      "check": "before: seed-5 mean_match_distance is above 1e-4",
+      "expected": "> 1e-4 and < 1e-3",
+      "observed": 0.00011508899478940293,
+      "passed": true
+    },
+    {
+      "case": "3",
+      "check": "before: most seeds exceed 1e-4",
+      "expected": ">= 20 of 30",
+      "observed": 25,
+      "passed": true
+    },
+    {
+      "case": "3",
+      "check": "before: no seed exceeds 1e-3",
+      "expected": "0 of 30",
+      "observed": 0,
+      "passed": true
+    }
+  ],
+  "all_ok": true
+}

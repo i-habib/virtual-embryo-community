@@ -1,0 +1,92 @@
+% One-page printable poster, US tabloid (11 x 17 in), portrait.
+% Figures come from figures.tex, which build_poster.py generates from the saved archive.
+% Every number below is checked against the archive by verify.py.
+\documentclass[12pt]{article}
+\usepackage[paperwidth=11in,paperheight=17in,margin=0.5in,top=0.45in,bottom=0.4in]{geometry}
+\usepackage[OT1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{array}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3em}
+\input{figures.tex}
+
+\definecolor{ink}{RGB}{38,50,56}
+\definecolor{rule}{RGB}{31,78,121}
+\definecolor{muted}{RGB}{90,100,110}
+\color{ink}
+
+\newcommand{\body}[1]{{\fontsize{12.5}{15.5}\selectfont #1}}
+\newcommand{\pheading}[1]{\par\vspace{0.3em}{\fontsize{15}{18}\selectfont\bfseries\color{rule} #1}\par\vspace{0.1em}}
+\newcommand{\pcaption}[1]{{\fontsize{10.5}{12.5}\selectfont\color{muted} #1}}
+
+\begin{document}
+\body{%
+% ---------- Title ----------
+{\fontsize{28}{32}\selectfont\bfseries One number, one capture: reading a leaderboard count back to its source}\par
+\vspace{0.3em}
+{\fontsize{14}{17}\selectfont Virtual Embryo public leaderboard archive, 15 October to 6 December 2026}\par
+{\fontsize{12}{15}\selectfont\color{muted} Community example poster in workshop format. Not an official entry. All numbers come from saved public responses.}\par
+\vspace{0.25em}\noindent\color{rule}\rule{\textwidth}{2pt}\color{ink}\par
+
+% ---------- Two columns: question and main result ----------
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+\pheading{The question}
+The archive stores one saved response for each board on each day. We call that a \emph{capture}. Can a count taken from one capture, such as the number of entries with a T1 validation score, be compared with a count from another day?
+
+\pheading{Why it matters}
+Leaderboard counts are quoted and plotted as trends. If two counts come from different splits, or from days with gaps, the difference can come from the archive and not from the competition.
+
+\pheading{What we did}
+We recomputed two counts from their saved files with a short script. The script checks only whether a score field is empty. We also listed which captures exist on which dates. We did not use the live service and did not read score values to fill gaps.
+
+\pheading{Terms used}
+\emph{Overall file}: the saved table of all entries for one day. \emph{Entry}: one line of that table. The file does not say whether an entry is a team or a submission.
+\emph{Board}: one scored column, such as T1 validation (T1 val).
+\emph{Split}: the validation or the test part of the competition.
+\emph{Phase}: the archive's own stage label (p2, p3, or closed).
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.47\textwidth}
+\pheading{Result 1: a count that reproduces}
+{\fontsize{40}{42}\selectfont\bfseries\color{rule} 377 of 436}\par
+On 27 October, 377 of 436 overall entries had a non-empty T1 validation score. A recorded score of zero counts as a score. The archive's chart page prints the same 377, and a script reproduces it from the saved file.
+
+\pheading{Result 2: the same column changes meaning}
+On 28 October the overall file switched from the validation split (phase p2) to the test split (phase p3). That day it has 23 entries, of which 17 have a T1 test score. The 436 and the 23 describe different lists, so they should not be put on one trend line.
+
+\pheading{Result 3: the archive has gaps}
+All five board files exist from 15 to 26 October. After that, only the overall file is captured, with one exception: T1 validation also exists on 27 October. There is no capture at all on 1 December. The overall file exists on 52 of the 53 days.
+\end{minipage}
+
+\vspace{0.6em}
+% ---------- Figures, sharing one date axis ----------
+\begin{center}\coveragefigure\end{center}
+\pcaption{Figure 1. Which captures exist, by board and date. Dark cells: a saved capture is present. Pale cells: absent from this archive. The vertical red line marks 28 October, the first test-split day. Same data as \texttt{snapshot-coverage/coverage-through-2026-12-06.csv}.}
+
+\vspace{0.5em}
+\begin{center}\rowsfigure\end{center}
+\pcaption{Figure 2. Entries in each overall capture. From 26 November the file reports phase ``closed'' and keeps 585 entries through 6 December. There is no bar on 1 December because there is no capture.}
+
+\vspace{0.5em}
+% ---------- Bottom: limits and checks ----------
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+\pheading{What this does not show}
+It does not count people, teams or submissions, and it does not measure progress. A gap is a gap in this archive, not in the official service. The counts describe the saved files only.
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{0.47\textwidth}
+\pheading{How to check it}
+From the root of the community repository, run \texttt{python3 workshop-poster-example/verify.py}. It recomputes every number on this poster from the saved archive and checks that the PDF is one page. The companion text, \texttt{poster-companion.md}, lists each number with its source file.
+\end{minipage}
+
+\vspace{0.4em}
+\noindent\color{rule}\rule{\textwidth}{0.8pt}\color{ink}\par
+\pcaption{Print at 11 by 17 in (tabloid), portrait, 100 percent scale, no fit-to-page. The PDF is vector and has its fonts embedded. Sources: the leaderboard-anatomy snapshots for 2026-10-15 to 2026-12-06, the snapshot-coverage audit, and archive-result-walkthrough.}
+}
+\end{document}

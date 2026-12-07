@@ -31,11 +31,18 @@ Try the [offline walkthrough](portable-demo-workshop/) for shell commands that n
 - [VEC Wrapped](vec-wrapped/): a team-by-team recap of the public leaderboard archive, with dated highlights and a copyable recap.
 - [Post-contest citations](post-contest-citations/): cite the exact archive capture used in a retrospective.
 - [Maintainer handoff pack](post-contest-handoff/): record ownership, what was reproduced, and open questions.
+- [VEC Progress](vec-progress/): turn an experiment history into a timeline and shareable recap.
+- [Rank change explainer](rank-change-explainer/): account for changes in rank between two captures on the same split.
+- [Printable archive poster](workshop-poster-example/): use a checked figure and its text companion in a workshop-format example.
+- [Failure casebook](post-contest-failure-casebook/): rerun three checks on past scoring, export and test decisions.
 
 ## Reproducing published results
 
 - [Result Diff](result-diff/): compare a saved JSON result with an independent rerun, with explicit numerical tolerances and a list of changed fields.
 - [Release Smoke Check](release-smoke-check/): check that an unpacked public release contains its declared files and produce a receipt.
+- [Portable MethodCard and RunLog records](portable-reproduction-records/): verify a copied release with paths relative to its folder.
+- [ScoreLens rerun](scorelens-reproduction/): see how a lossless rewrite can change a sample when the sampler uses file hashes.
+- [Mean graft on handwritten digits](mean-graft-digits/): compare a representative donor and a mismatched one on independent held-out images.
 
 ## Data
 
