@@ -7,8 +7,9 @@
 The board contract is the organisers' index.json at
 https://virtualembryo.ai/challenge/panels/index.json, with each gene list at
 https://virtualembryo.ai/challenge/panels/<genes_file>. The script reads any
-board key that index.json contains, so boards that open with the test phase on
-20 October 2026 work without a code change.
+board key that index.json contains. The test boards opened with P3 on 27 October
+2026 (T1:test, T2:embryo:test_interp, T2:heart:test_extrap, T3:bcatenin) with no
+code change.
 
 Checks: the gene list matches genes_sha256 in the index, var names match the
 panel in the same order, the cell count is within min_cells and max_cells,
@@ -19,7 +20,7 @@ standard library. Reading a .h5ad needs anndata, numpy and scipy.
 This does not check the log1p(CP10k) scale or the file's sha256. For those,
 use vec_submit_check in https://github.com/xxx12e/vec-community-kit (also
 https://github.com/gh-dv-openclaw/vec-submit-check). It is kept here only to
-re-check a file against boards that appear on 20 October. The organisers'
+re-check a file against any board in the index. The organisers'
 upload check and scorer have the final say.
 
 Exit codes: 0 all checks pass, 1 at least one check fails, 2 usage or read error.

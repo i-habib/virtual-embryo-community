@@ -1,6 +1,6 @@
 # Metric movies: what moves each Task 2 spatial metric
 
-Where [random-guy-05/vec-failure-gallery](https://github.com/random-guy-05/vec-failure-gallery) shows static failure plates with likely metric signatures, these clips compute each spatial metric live with the pinned veckit scorer along a continuous dose-response, and show the response as video.
+Where [random-guy-05/vec-failure-gallery](https://github.com/random-guy-05/vec-toolkit/tree/bc2e0e5b3e7ff7700712650b7a9f47dc0b80a2fd/guides/failure-gallery) shows static failure plates with likely metric signatures, these clips compute each spatial metric live with the pinned veckit scorer along a continuous dose-response, and show the response as video.
 
 On the heart boards, `d2_shape` (tissue shape) is where the top 20 teams differ most. In the `leaderboard-anatomy` snapshot, the top-20 spread is 1.9 board points on heart interpolation and 4.6 on heart extrapolation, the widest of any metric on both boards.
 

@@ -40,7 +40,7 @@ python vec_normalise.py normalise raw.h5ad --panel T1__val.genes.txt --out task1
 python vec_normalise.py verify release.h5ad --panel T2__heart__val_interp.genes.txt
 ```
 
-输入必须是原始计数，可以在 `X` 中，也可以在用 `--layer` 指定的层中。要求为整数值。`--allow-noninteger` 允许以浮点数存储的原始计数，但会拒绝看起来经过对数变换的矩阵（即所有值都小于 20 且 expm1 行和为常数）。若要检查一个文件保存的是计数还是对数值，请使用 [vec-logcheck](https://github.com/random-guy-05/vec-logcheck)。本工具只保留上文所述的最低限度检查。
+输入必须是原始计数，可以在 `X` 中，也可以在用 `--layer` 指定的层中。要求为整数值。`--allow-noninteger` 允许以浮点数存储的原始计数，但会拒绝看起来经过对数变换的矩阵（即所有值都小于 20 且 expm1 行和为常数）。若要检查一个文件保存的是计数还是对数值，请使用 [vec-logcheck](https://github.com/random-guy-05/vec-toolkit/tree/bc2e0e5b3e7ff7700712650b7a9f47dc0b80a2fd/tools/logcheck)。本工具只保留上文所述的最低限度检查。
 
 ## 基因名如何匹配
 

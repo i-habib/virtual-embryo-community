@@ -50,7 +50,7 @@ Uploads and submissions are irreversible. Stop and ask the user in chat before e
 ## First week: 20 to 27 October
 
 - Check every candidate against its test board: `python test-phase-switchover/check_test_contract.py PRED.h5ad BOARD_KEY`. This does not replace the organisers' upload check or scorer.
-- Freeze candidate files with checksums before the first upload. The community tool `vec-p3-freeze` (https://github.com/random-guy-05/vec-p3-freeze) does this. It is not in this repository and was not verified here.
+- Freeze candidate files with checksums before the first upload. The community tool `vec-p3-freeze` (https://github.com/random-guy-05/vec-toolkit/tree/bc2e0e5b3e7ff7700712650b7a9f47dc0b80a2fd/tools/p3-freeze) does this. It is not in this repository and was not verified here.
 - Choose the two official files per board. Rules section 11 says 2 official submissions per board for the whole phase. How the captain designates them is not stated, so ask the organisers.
 - Read the feedback each upload returns. The timeline says a submission "comes back as a score, not as answers". Whether a per-metric breakdown is returned is not stated.
 - Check each external source against the test target windows. Ask the organisers about any source that returns `ASK_ORGANIZERS`.

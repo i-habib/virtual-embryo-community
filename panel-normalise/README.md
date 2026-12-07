@@ -39,7 +39,7 @@ python vec_normalise.py normalise raw.h5ad --panel T1__val.genes.txt --out task1
 python vec_normalise.py verify release.h5ad --panel T2__heart__val_interp.genes.txt
 ```
 
-Input must hold raw counts, in `X` or in a layer named with `--layer`. Integer values are required. `--allow-noninteger` accepts raw counts stored as floats, but refuses matrices that look log-transformed (every value below 20 and constant expm1 row sums). To check whether a file holds counts or logged values, use [vec-logcheck](https://github.com/random-guy-05/vec-logcheck). This tool keeps only the minimal guard described above.
+Input must hold raw counts, in `X` or in a layer named with `--layer`. Integer values are required. `--allow-noninteger` accepts raw counts stored as floats, but refuses matrices that look log-transformed (every value below 20 and constant expm1 row sums). To check whether a file holds counts or logged values, use [vec-logcheck](https://github.com/random-guy-05/vec-toolkit/tree/bc2e0e5b3e7ff7700712650b7a9f47dc0b80a2fd/tools/logcheck). This tool keeps only the minimal guard described above.
 
 ## How names are matched
 

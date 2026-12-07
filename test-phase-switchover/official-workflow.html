@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test-phase switchover: official workflow</title>
-<meta name="description" content="How a Virtual Embryo Challenge team moves from validation submissions to the two official test submissions per board.">
+<meta name="description" content="How a Virtual Embryo Challenge team moved from validation submissions to the two official test submissions per board. Historical; corrected 7 December 2026.">
 <style>
 :root {
   color-scheme: light dark;
@@ -37,12 +37,12 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .lede { color: var(--muted); }
 .small { color: var(--muted); font-size: 15px; }
 .flag { font-style: italic; }
+.status { border-left: 3px solid var(--accent); padding: 8px 14px; background: var(--surface); }
 .tag {
   display: inline-block; font-size: 14px; padding: 0 6px; margin-left: 4px;
   border: 1px dashed var(--muted); border-radius: 4px; color: var(--muted);
   white-space: nowrap;
 }
-
 /* timeline */
 .timeline {
   list-style: none; padding: 0; margin: 24px 0 8px; position: relative;
@@ -57,6 +57,7 @@ a { color: var(--accent); text-underline-offset: 2px; }
   content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 14px;
   border-radius: 50%; background: var(--accent);
 }
+.timeline li.past::before { background: var(--muted); }
 .timeline .date { display: block; font-weight: 600; color: var(--accent); font-size: 16px; }
 .timeline .when { display: block; font-weight: 600; margin-bottom: 4px; }
 .timeline .body { display: block; font-size: 15px; }
@@ -67,7 +68,6 @@ a { color: var(--accent); text-underline-offset: 2px; }
   .timeline li { padding: 0 0 22px 34px; }
   .timeline li::before { top: 3px; }
 }
-
 /* flow */
 .flow {
   display: block; width: 100%; max-width: 420px; height: auto;
@@ -83,7 +83,6 @@ a { color: var(--accent); text-underline-offset: 2px; }
 .flow .arrow { stroke: var(--muted); stroke-width: 1.4; fill: none; }
 .flow .arrowhead { fill: var(--muted); }
 .flow-note { text-align: center; }
-
 /* table */
 .wrap { overflow-x: visible; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 0; }
@@ -107,47 +106,48 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
 <body>
 <main>
 <h1>Test-phase switchover: official workflow</h1>
-<p class="lede">How a team moves from validation-phase submissions to the two official test submissions per board in the Virtual Embryo Challenge. This is a community guide, not an official document. Facts come from the official pages as read on 14 October 2026 and from the linked tool READMEs. The organisers' pages are authoritative, so re-read the timeline and rules on 20 October.</p>
+<p class="lede">How a team moved from validation-phase submissions to the two official test submissions per board in the Virtual Embryo Challenge. This is a community guide, not an official document.</p>
+<p class="status"><strong>Status on 7 December 2026: historical.</strong> The competition has finished, and the organisers are evaluating the submissions. The first draft was prepared on 14 October 2026 and contained stale dates. This version corrects them against the official pages read on 7 December. The official pages remain authoritative: <a href="https://virtualembryo.ai/challenge/timeline">timeline</a>, <a href="https://virtualembryo.ai/challenge/rules">rules</a>. The evidence table is in <a href="README.md">test-phase-switchover/README.md</a>.</p>
 <p class="small">Items marked <span class="flag">not stated</span> do not appear in the official text read for this guide. Ask the organisers before relying on them.</p>
 
 <h2>1. Timeline</h2>
 
 <ol class="timeline">
-  <li>
+  <li class="past">
     <span class="date">14 Oct 2026</span>
-    <span class="when">Now: validation phase</span>
-    <span class="body">The leaderboard shows one headline number per file. Pin the scorer version and set up the disclosure process before 19 October.</span>
+    <span class="when">Then: validation phase</span>
+    <span class="body">The leaderboard showed one headline number per file. This was the date the first draft was written from the official pages.</span>
     <span class="src">Source: <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/test-phase-switchover">test-phase README</a></span>
   </li>
   <li>
-    <span class="date">20 Oct 2026</span>
-    <span class="when">Test phase starts</span>
-    <span class="body">Validation answers are released. Test inputs come out without labels, and the test leaderboard opens. First week to 27 October: check files and choose two per board.</span>
-    <span class="src">Source: <a href="https://virtualembryo.ai/challenge/tasks">tasks page</a>, <a href="https://virtualembryo.ai/challenge/timeline">timeline page</a></span>
+    <span class="date">27 Oct 2026, 09:00 PT</span>
+    <span class="when">P3 opens (was 20 Oct)</span>
+    <span class="body">The default leaderboard becomes Test (P3). P2 standings freeze at this cutoff. Validation answers are not released to everyone: P2 answers are available only by explicit opt-in, which permanently ends P2 submissions.</span>
+    <span class="src">Source: <a href="https://virtualembryo.ai/challenge/timeline">timeline page</a>, <a href="https://virtualembryo.ai/challenge/rules">rules section 10–11</a></span>
   </li>
   <li>
-    <span class="date">2 Dec 2026</span>
-    <span class="when">Final submissions due</span>
-    <span class="body">The last moment a submission can be made or a final entry nominated. Nothing after this counts, in either track. The evidence deadline for Agent Team entries: <span class="flag">not stated; ask the organisers</span>.</span>
+    <span class="date">25 Nov 2026, 23:59 AoE</span>
+    <span class="when">Final submissions due (was 2 Dec)</span>
+    <span class="body">Moved forward from 2 December, with notice given 16 November. The last moment a submission can be made, a final entry nominated, or Agent Team evidence attached. Nothing after this counts, in either track.</span>
+    <span class="src">Source: <a href="https://virtualembryo.ai/challenge/timeline">timeline page</a>, <a href="https://virtualembryo.ai/challenge/rules">rules section 17</a></span>
+  </li>
+  <li>
+    <span class="date">26 Nov 2026</span>
+    <span class="when">Official evaluation starts (was 4 Dec)</span>
+    <span class="body">Scoring runs on the hidden test sets. Agent Team entries are checked against the evidence attached to them.</span>
     <span class="src">Source: <a href="https://virtualembryo.ai/challenge/timeline">timeline page</a></span>
   </li>
   <li>
-    <span class="date">4 Dec 2026</span>
-    <span class="when">Official evaluation starts</span>
-    <span class="body">Evaluation runs on the hidden test sets. Agent Team entries are checked against the evidence attached to them.</span>
-    <span class="src">Source: <a href="https://virtualembryo.ai/challenge/timeline">timeline page</a></span>
-  </li>
-  <li>
-    <span class="date">11 Dec 2026</span>
-    <span class="when">Winners announced</span>
-    <span class="body">Announced at NeurIPS. Final rankings come from the hidden test sets, not the development leaderboard. A written method report is due within 14 days of notification.</span>
-    <span class="src">Source: <a href="https://virtualembryo.ai/challenge/rules">rules sections 13 and 15</a></span>
+    <span class="date">1 Dec → 12 Dec 2026</span>
+    <span class="when">Winners notified, then announced (was 11 Dec)</span>
+    <span class="body">Winners are notified privately on 1 December (planned). They are announced at NeurIPS on 12 December. Final rankings come from the hidden test sets. A written method report is due within 14 days of notification.</span>
+    <span class="src">Source: <a href="https://virtualembryo.ai/challenge/timeline">timeline page</a>, <a href="https://virtualembryo.ai/challenge/rules">rules sections 14–15</a></span>
   </li>
 </ol>
 
 
 <h2>2. Workflow</h2>
-<p>Read top to bottom. Each tool box links to its folder on GitHub. Step 8 applies to Agent Team entries only, shown with a dashed border.</p>
+<p>Read top to bottom. Each tool box links to its folder on GitHub. Step 8 applies to Agent Team entries only, shown with a dashed border. The phase is now closed, so the steps are a record of how the switchover worked.</p>
 <svg class="flow" viewBox="0 0 360 907" role="img" aria-labelledby="flowTitle flowDesc" xmlns="http://www.w3.org/2000/svg">
     <title id="flowTitle">Official workflow from validation to test submission</title>
     <desc id="flowDesc">Nine steps in a single column. Each tool box links to its folder on GitHub. Step 8 applies to Agent Team entries only.</desc>
@@ -158,8 +158,8 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
     </defs>
     <g>
     <rect class="box" x="10" y="14" width="340" height="58" rx="8"/>
-    <text class="ttl" x="26" y="38"><tspan class="num">1.</tspan> Download validation answers</text>
-    <text class="sub" x="26" y="58">Tasks page: released at the phase start</text>
+    <text class="ttl" x="26" y="38"><tspan class="num">1.</tspan> Validation answers: opt-in only</text>
+    <text class="sub" x="26" y="58">P2 answers on request during P3 (rules §10)</text>
     </g>
     <line class="arrow" x1="180" y1="74" x2="180" y2="98" marker-end="url(#arr)"/>
     <g>
@@ -178,7 +178,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
     <g>
     <rect class="box" x="10" y="291" width="340" height="77" rx="8"/>
     <text class="ttl" x="26" y="315"><tspan class="num">4.</tspan> Retrain with validation stages</text>
-    <text class="sub" x="26" y="335">Released with answers: data page</text>
+    <text class="sub" x="26" y="335">Opt-in P2 validation files only (data page)</text>
     <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/data-safety" class="lnk"><text class="sub lnktxt" x="26" y="354">External sources: data-safety</text></a>
     </g>
     <line class="arrow" x1="180" y1="370" x2="180" y2="394" marker-end="url(#arr)"/>
@@ -192,7 +192,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
     <rect class="box" x="10" y="482" width="340" height="77" rx="8"/>
     <text class="ttl" x="26" y="506"><tspan class="num">6.</tspan> Choose two files per board</text>
     <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/val-to-test" class="lnk"><text class="sub lnktxt" x="26" y="526">val-to-test: which two-slot rule loses least</text></a>
-    <text class="sub" x="26" y="545">Two per board for the whole phase</text>
+    <text class="sub" x="26" y="545">Two per board for the whole phase (rules §11)</text>
     </g>
     <line class="arrow" x1="180" y1="561" x2="180" y2="585" marker-end="url(#arr)"/>
     <g>
@@ -212,7 +212,7 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
     <line class="arrow" x1="180" y1="790" x2="180" y2="814" marker-end="url(#arr)"/>
     <g>
     <rect class="box" x="10" y="816" width="340" height="77" rx="8"/>
-    <text class="ttl" x="26" y="840"><tspan class="num">9.</tspan> Submit before 2 December 2026</text>
+    <text class="ttl" x="26" y="840"><tspan class="num">9.</tspan> Submit by 25 Nov 2026, 23:59 AoE</text>
     <a href="https://virtualembryo.ai/challenge/rules" class="lnk"><text class="sub lnktxt" x="26" y="860">Do not leave it to the last hour</text></a>
     <text class="sub" x="26" y="879">Keep your own copy of each upload</text>
     </g>
@@ -222,56 +222,57 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
 <div class="wrap">
 <table>
   <thead>
-    <tr><th>Item</th><th>Validation phase (to 19 Oct)</th><th>Test phase (from 20 Oct)</th><th>Source</th></tr>
+    <tr><th>Item</th><th>Validation phase (to 26 Oct)</th><th>Test phase (from 27 Oct)</th><th>Source</th></tr>
   </thead>
   <tbody>
       <tr>
         <td class="item" data-label="Item">T1 target</td>
-        <td data-label="Validation phase (to 19 Oct)">E10.5</td>
-        <td data-label="Test phase (from 20 Oct)">E12.5, extrapolation, on a hidden E12.5</td>
+        <td data-label="Validation phase (to 26 Oct)">E10.5</td>
+        <td data-label="Test phase (from 27 Oct)">E12.5, extrapolation, on a hidden E12.5</td>
         <td class="small" data-label="Source">Validation: <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/history-rescore">history-rescore README</a>. Test: <a href="https://virtualembryo.ai/challenge/tasks">tasks page</a>.</td>
       </tr>
       <tr>
         <td class="item" data-label="Item">T2 embryo target</td>
-        <td data-label="Validation phase (to 19 Oct)">E7.5, interpolation</td>
-        <td data-label="Test phase (from 20 Oct)">E7.75, interpolation</td>
+        <td data-label="Validation phase (to 26 Oct)">E7.5, interpolation</td>
+        <td data-label="Test phase (from 27 Oct)">E7.75, interpolation</td>
         <td class="small" data-label="Source">Validation: <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/history-rescore">history-rescore README</a>. Test: <a href="https://virtualembryo.ai/challenge/tasks">tasks page</a>.</td>
       </tr>
       <tr>
         <td class="item" data-label="Item">T2 heart target</td>
-        <td data-label="Validation phase (to 19 Oct)">E8.5 interpolation and E10.5 extrapolation</td>
-        <td data-label="Test phase (from 20 Oct)">E12.5, extrapolation</td>
+        <td data-label="Validation phase (to 26 Oct)">E8.5 interpolation and E10.5 extrapolation (validation only)</td>
+        <td data-label="Test phase (from 27 Oct)">E12.5, extrapolation</td>
         <td class="small" data-label="Source">Validation: <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/history-rescore">history-rescore README</a>. Test: <a href="https://virtualembryo.ai/challenge/tasks">tasks page</a>.</td>
       </tr>
       <tr>
         <td class="item" data-label="Item">T3 target</td>
-        <td data-label="Validation phase (to 19 Oct)">Gata4 knockout</td>
-        <td data-label="Test phase (from 20 Oct)">Beta-catenin knockout at E8.75, "the hidden test"</td>
+        <td data-label="Validation phase (to 26 Oct)">Gata4 knockout (validation)</td>
+        <td data-label="Test phase (from 27 Oct)">Beta-catenin knockout at E8.75, "the hidden test"</td>
         <td class="small" data-label="Source">Validation: <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/history-rescore">history-rescore README</a>. Test: <a href="https://virtualembryo.ai/challenge/tasks">tasks page</a>.</td>
       </tr>
       <tr>
         <td class="item" data-label="Item">Feedback</td>
-        <td data-label="Validation phase (to 19 Oct)">One headline number per submitted file. A per-metric breakdown comes only from local rescoring, once the answers are out.</td>
-        <td data-label="Test phase (from 20 Oct)">A score per submission, "not as answers". Per-metric breakdown: <span class="flag">not stated; ask the organisers</span>.</td>
-        <td class="small" data-label="Source"><a href="https://virtualembryo.ai/challenge/timeline">timeline page</a>; <a href="https://github.com/i-habib/virtual-embryo-community/tree/main/history-rescore">history-rescore README</a>.</td>
+        <td data-label="Validation phase (to 26 Oct)">One headline number per submitted file. A per-metric breakdown comes only from local rescoring, once the answers are out.</td>
+        <td data-label="Test phase (from 27 Oct)">A score per submission, "not as answers". No biological feedback before the two official submissions are designated (overview). Per-metric breakdown: <span class="flag">not stated; ask the organisers</span>.</td>
+        <td class="small" data-label="Source"><a href="https://virtualembryo.ai/challenge/timeline">timeline page</a>; <a href="https://virtualembryo.ai/challenge">overview</a>.</td>
       </tr>
       <tr>
         <td class="item" data-label="Item">Submissions that count</td>
-        <td data-label="Validation phase (to 19 Oct)"><span class="flag">Not stated in the pages read for this guide; ask the organisers.</span></td>
-        <td data-label="Test phase (from 20 Oct)">2 official submissions per board, for the whole phase, not per day. Uploads per day: <span class="flag">not stated</span>.</td>
+        <td data-label="Validation phase (to 26 Oct)">Format checks unlimited. Scored submissions per day: P1 20, P2 8 (rules §11).</td>
+        <td data-label="Test phase (from 27 Oct)">2 official submissions per board, for the whole phase, not per day. A separate daily upload limit applies; number <span class="flag">not stated</span>.</td>
         <td class="small" data-label="Source"><a href="https://virtualembryo.ai/challenge/rules">rules section 11</a>.</td>
       </tr>
       <tr>
         <td class="item" data-label="Item">Data for training</td>
-        <td data-label="Validation phase (to 19 Oct)">Validation answers are withheld until the test phase starts.</td>
-        <td data-label="Test phase (from 20 Oct)">Validation stages are released with their answers and become training material. Test inputs come without labels; test answers are never released. Whether the held-out list in rules section 10 still covers released validation stages: <span class="flag">not stated; ask the organisers</span>.</td>
+        <td data-label="Validation phase (to 26 Oct)">Validation answers are withheld before P3.</td>
+        <td data-label="Test phase (from 27 Oct)">P2 validation answers are available only by explicit opt-in during P3, which permanently ends P2 submissions. Test ground truth is never released. Whether the held-out list in rules section 10 covers the opt-in files beyond P3 preparation: the rules make the opt-in files an exception "solely for preparing P3 predictions".</td>
         <td class="small" data-label="Source"><a href="https://virtualembryo.ai/challenge/tasks">tasks page</a>, <a href="https://virtualembryo.ai/challenge/data">data page</a>, <a href="https://virtualembryo.ai/challenge/timeline">timeline page</a>, <a href="https://virtualembryo.ai/challenge/rules">rules section 10</a>.</td>
       </tr>
   </tbody>
 </table>
 </div>
 <ul class="small" style="margin-top:16px">
-  <li>A planning note says "no performance feedback". The official text says a test submission "comes back as a score, not as answers", and this table follows the official text.</li>
+  <li><strong>Correction (7 Dec):</strong> the overview page says "all validation ground truth is released for retraining" at the final phase. The rules, data page, FAQ and timeline all say opt-in. This conflict is flagged for the organisers and not resolved here.</li>
+  <li>The overview page says "up to two official test submissions per task". Rules section 11 says 2 per board. Rules section 11 is used here.</li>
   <li>T2 has two test boards, embryo and heart, so the per-board limit gives up to four official files for T2 in total.</li>
 </ul>
 
@@ -287,14 +288,13 @@ footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line);
 <ul>
   <li class="flag">How the captain designates the two official files per board.</li>
   <li class="flag">Whether a test submission returns a per-metric breakdown.</li>
-  <li class="flag">Whether the held-out list in rules section 10 stops applying to released validation stages.</li>
-  <li class="flag">Whether the heart extrapolation window matches the Task 1 window.</li>
-  <li class="flag">A separate evidence deadline for Agent Team entries beyond 2 December.</li>
+  <li class="flag">Whether the heart extrapolation window matches the Task 1 window. The rules text suggests yes; confirm.</li>
   <li class="flag">The number of uploads allowed per day.</li>
+  <li class="flag">Whether the overview's "all validation ground truth is released" and "per task" wording overrides rules sections 10 and 11. The rules say no.</li>
 </ul>
 
 <footer>
-  Community guide. Source checklist: <a href="README.md">test-phase-switchover/README.md</a>. The organisers' pages stay authoritative: <a href="https://virtualembryo.ai/challenge/rules">rules</a>, <a href="https://virtualembryo.ai/challenge/timeline">timeline</a>, <a href="https://virtualembryo.ai/challenge/data">data</a>, <a href="https://virtualembryo.ai/challenge/tasks">tasks</a>, <a href="https://virtualembryo.ai/challenge/faq">FAQ</a>.
+  Community guide, corrected 7 December 2026. Source checklist and evidence table: <a href="README.md">test-phase-switchover/README.md</a>. The organisers' pages stay authoritative: <a href="https://virtualembryo.ai/challenge/rules">rules</a>, <a href="https://virtualembryo.ai/challenge/timeline">timeline</a>, <a href="https://virtualembryo.ai/challenge/data">data</a>, <a href="https://virtualembryo.ai/challenge/tasks">tasks</a>, <a href="https://virtualembryo.ai/challenge/faq">FAQ</a>.
 </footer>
 </main>
 </body>
