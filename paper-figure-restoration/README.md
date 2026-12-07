@@ -11,3 +11,11 @@ I exported `paper-figure/` from commit [1888369](https://github.com/i-habib/virt
 To repeat, export that directory with `git archive 1888369559e6257b080449f73b27ca28d384b9ce paper-figure`, extract it into an empty directory, and run the commands in the archived README. Compare the resulting `demo-output/` against `examples/output/` with `diff -r examples/output demo-output`.
 
 The check covers the fictional example on this platform. It does not assess rendering or scientific results.
+
+## Python version check
+
+I reran the 20-test suite and the documented export with CPython 3.12.3
+and 3.13.18 on the same Linux host. All tests passed on both. The SVG,
+caption, and JSON were byte-identical across the two versions and matched
+the published example. This checks the example across interpreters on
+one host. Other operating systems and other inputs were outside this run.
