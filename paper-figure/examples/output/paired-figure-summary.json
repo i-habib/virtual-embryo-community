@@ -1,0 +1,11 @@
+{
+  "direction": "lower",
+  "improved": 4,
+  "independent_units": 6,
+  "mean_baseline": 11.583333333333334,
+  "mean_gain": 1.1666666666666667,
+  "mean_method": 10.416666666666666,
+  "median_gain": 1.25,
+  "tied": 1,
+  "worsened": 1
+}
