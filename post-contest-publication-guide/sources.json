@@ -1,0 +1,50 @@
+{
+  "checked": "2026-12-07",
+  "method": "Pages fetched with curl on 2026-12-07 from https://virtualembryo.ai/challenge/<page>. Text extracted by check_sources.py. Each quote must appear verbatim after whitespace and punctuation-spacing normalisation.",
+  "pages": {
+    "publish": "https://virtualembryo.ai/challenge/publish",
+    "rules": "https://virtualembryo.ai/challenge/rules",
+    "faq": "https://virtualembryo.ai/challenge/faq",
+    "terms": "https://virtualembryo.ai/challenge/terms",
+    "timeline": "https://virtualembryo.ai/challenge/timeline"
+  },
+  "quotes": [
+    {
+      "id": "S01",
+      "page": "publish",
+      "date_note": "page is undated",
+      "quote": "requires prior written approval"
+    },
+    {
+      "id": "S02",
+      "page": "publish",
+      "date_note": "page is undated",
+      "quote": "tell us early"
+    },
+    {
+      "id": "S08",
+      "page": "terms",
+      "date_note": "clause 14, Terms of Use",
+      "quote": "must receive prior approval"
+    },
+    {
+      "id": "S17",
+      "page": "rules",
+      "date_note": "section 9, Agent Team entries",
+      "quote": "it is not shared with other participants"
+    },
+    {
+      "id": "S18",
+      "page": "rules",
+      "date_note": "section 15",
+      "quote": "keep ownership of your method"
+    },
+    {
+      "id": "S19",
+      "page": "rules",
+      "date_note": "section 15",
+      "quote": "may publish aggregate results"
+    }
+  ],
+  "absent": []
+}

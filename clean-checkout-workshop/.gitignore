@@ -1,0 +1,7 @@
+_clean_upstream/
+vec-evidence-check/
+demo-out*/
+.venv/
+__pycache__/
+*.pyc
+_clean_run/
