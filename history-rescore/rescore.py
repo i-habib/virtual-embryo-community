@@ -125,12 +125,21 @@ def spearman(x, y) -> tuple[float | None, int]:
     return sxy / math.sqrt(sxx * syy), n
 
 
+_THOUSANDS_NUMBER = re.compile(r"^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$")
+
+
 def parse_float(text) -> float | None:
+    """A finite number, or None. A comma is accepted only as a thousands separator ("1,234.5").
+    A decimal comma ("76,36") is rejected rather than read as 7636."""
     if text is None:
         return None
-    s = str(text).strip().replace(",", "")
+    s = str(text).strip()
     if s == "":
         return None
+    if "," in s:
+        if not _THOUSANDS_NUMBER.match(s):
+            return None
+        s = s.replace(",", "")
     try:
         v = float(s)
     except ValueError:
@@ -186,14 +195,19 @@ def read_submissions(path: Path, guess_blank: bool = False) -> list[dict]:
                 board = guess_board(task, file_name)
                 if board:
                     warn(f"line {line_no}: board guessed as {board} for {file_name}; check it by hand")
+            score_text = (r.get("board_score") or "").strip()
+            score = parse_float(score_text)
+            if score_text and score is None:
+                warn(f"line {line_no}: board_score {score_text!r} for {file_name} is not a plain number "
+                     "and is treated as missing; fix it in submissions.csv (no decimal commas)")
             rows.append({
                 "line": line_no,
                 "submitted": (r.get("submitted") or "").strip(),
                 "task": task,
                 "file": file_name,
                 "board": board,
-                "board_score": parse_float(r.get("board_score")),
-                "board_score_text": (r.get("board_score") or "").strip(),
+                "board_score": score,
+                "board_score_text": score_text,
             })
     return rows
 

@@ -23,17 +23,38 @@ Exit codes
 * 0: the results match.
 * 1: the results differ. Each difference is reported with its path.
 * 2: input error. A file could not be read or parsed, or an argument is invalid.
+
+CSV mode (``--csv --id-column NAME``)
+-------------------------------------
+For result tables saved as CSV. Rows are matched by the value in one explicit
+identity column, so the order of rows does not matter.
+
+* Each file's identity column must be non-empty and unique to be compared. A key
+  that occurs more than once in one file is reported as ``duplicate_key_in_*``
+  and its rows are not compared.
+* A key found in only one file is reported as ``missing_in_reproduced`` or
+  ``extra_in_reproduced``.
+* A column found in only one file is reported as ``missing_column_in_reproduced``
+  or ``extra_column_in_reproduced``. Columns are matched by name, not position.
+* Every cell is compared exactly as text, except the columns named with
+  ``--numeric-column``. Those cells are parsed as finite decimal numbers and
+  compared with ``--abs-tol`` / ``--rel-tol``. A cell that is not a plain decimal
+  number (for example ``nan``, ``1e999`` or ``NA``) is compared as text.
+  The identity column can never be numeric, so IDs such as ``007`` and ``7`` stay different.
+* Tolerances are rejected unless at least one ``--numeric-column`` is named.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import math
 import re
 import sys
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Sequence, TextIO
+from typing import Any, Dict, List, Optional, Sequence, TextIO, Tuple
 
 EXIT_MATCH = 0
 EXIT_DIFFERENCE = 1
@@ -338,6 +359,305 @@ def format_json_report(
     return json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
 
 
+# ---------------------------------------------------------------------------
+# CSV tables: rows matched by an explicit identity column
+# ---------------------------------------------------------------------------
+
+# A plain decimal number. Deliberately narrower than float(): no "nan", "inf",
+# underscores or surrounding spaces, so only clean numeric cells get a tolerance.
+_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+@dataclass(frozen=True)
+class CsvTable:
+    """A parsed CSV file: its column names in file order and its rows as dicts."""
+
+    source: str
+    columns: Tuple[str, ...]
+    rows: Tuple[Dict[str, str], ...]
+
+
+@dataclass(frozen=True)
+class CsvComparison:
+    """The result of comparing two CSV tables.
+
+    ``matched_rows`` counts keys present exactly once in both files whose cells were
+    compared. ``row_order_differs`` is informational only: it is never a difference.
+    """
+
+    differences: List[Difference]
+    matched_rows: int
+    row_order_differs: bool
+
+
+def _quote(key: str) -> str:
+    return json.dumps(key, ensure_ascii=False)
+
+
+def _csv_row_path(key: str) -> str:
+    return f"$.rows[{_quote(key)}]"
+
+
+def parse_csv_text(text: str, id_column: str, source: str = "<string>") -> CsvTable:
+    """Parse CSV text with a header row. Fully blank lines are skipped.
+
+    Rejects: no header, duplicate column names, a missing identity column, a row whose
+    field count differs from the header, and an empty identity cell. Cell text is kept
+    exactly as written (no trimming, no type conversion).
+    """
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)  # strict: unterminated quotes are errors
+    header: Optional[List[str]] = None
+    body: List[Tuple[int, List[str]]] = []
+    try:
+        for row in reader:
+            if not row:
+                continue
+            if header is None:
+                header = row
+                continue
+            if len(row) != len(header):
+                raise InputError(
+                    f"{source}: line {reader.line_num}: row has {len(row)} fields, "
+                    f"header has {len(header)}"
+                )
+            body.append((reader.line_num, row))
+    except csv.Error as exc:
+        raise InputError(f"{source}: invalid CSV: {exc}") from None
+
+    if header is None:
+        raise InputError(f"{source}: no header row")
+    seen: set = set()
+    for name in header:
+        if name in seen:
+            raise InputError(f"{source}: duplicate column name {_render(name)}")
+        seen.add(name)
+    if id_column not in seen:
+        raise InputError(
+            f"{source}: no column named {_render(id_column)} "
+            f"(columns: {', '.join(_render(c) for c in header)})"
+        )
+
+    id_index = header.index(id_column)
+    rows: List[Dict[str, str]] = []
+    for line_no, cells in body:
+        if cells[id_index] == "":
+            raise InputError(f"{source}: line {line_no}: identity column {_render(id_column)} is empty")
+        rows.append(dict(zip(header, cells)))
+    return CsvTable(source=source, columns=tuple(header), rows=tuple(rows))
+
+
+def load_csv_table(path: str, id_column: str) -> CsvTable:
+    """Read a UTF-8 CSV file (a leading byte-order mark is ignored) and parse it."""
+    try:
+        with open(path, "r", encoding="utf-8-sig", newline="") as handle:
+            text = handle.read()
+    except OSError as exc:
+        raise InputError(f"{path}: cannot read file: {exc.strerror or exc}") from None
+    except UnicodeDecodeError as exc:
+        raise InputError(f"{path}: file is not valid UTF-8: {exc.reason}") from None
+    return parse_csv_text(text, id_column, source=path)
+
+
+def _parse_decimal(text: str) -> Optional[float]:
+    if not _DECIMAL.fullmatch(text):
+        return None
+    value = float(text)
+    return value if math.isfinite(value) else None
+
+
+def _numbers_within(a: float, b: float, abs_tol: float, rel_tol: float) -> Tuple[bool, Optional[float]]:
+    if a == b:
+        return True, 0.0
+    diff = abs(a - b)
+    if not math.isfinite(diff):
+        return False, None  # Fail closed when the difference cannot be represented.
+    scale = max(abs(a), abs(b))
+    return diff <= abs_tol + rel_tol * scale, diff
+
+
+def _group_by_key(rows: Sequence[Dict[str, str]], id_column: str) -> Dict[str, List[Dict[str, str]]]:
+    groups: Dict[str, List[Dict[str, str]]] = {}
+    for row in rows:
+        groups.setdefault(row[id_column], []).append(row)
+    return groups
+
+
+def _compare_cell(
+    path: str, a: str, b: str, numeric: bool, abs_tol: float, rel_tol: float, out: List[Difference]
+) -> None:
+    if a == b:
+        return
+    if numeric:
+        na, nb = _parse_decimal(a), _parse_decimal(b)
+        if na is not None and nb is not None:
+            within, diff = _numbers_within(na, nb, abs_tol, rel_tol)
+            if within:
+                return
+            detail = f"published {_render(a)}, reproduced {_render(b)}"
+            if diff is not None:
+                detail += f" (|difference| = {diff:.6g})"
+            out.append(Difference("value", path, detail, published=a, reproduced=b, abs_diff=diff))
+            return
+    out.append(Difference(
+        "value", path, f"published {_render(a)}, reproduced {_render(b)}",
+        published=a, reproduced=b,
+    ))
+
+
+def compare_csv_tables(
+    published: CsvTable,
+    reproduced: CsvTable,
+    id_column: str,
+    numeric_columns: Sequence[str] = (),
+    abs_tol: float = 0.0,
+    rel_tol: float = 0.0,
+) -> CsvComparison:
+    """Compare two CSV tables row by row, matching rows on ``id_column``.
+
+    Only the columns in ``numeric_columns`` use the tolerances. Every other cell, and
+    every identity value, must match exactly.
+    """
+    abs_tol = validate_tolerance("abs_tol", abs_tol)
+    rel_tol = validate_tolerance("rel_tol", rel_tol)
+
+    numeric: List[str] = []
+    for name in numeric_columns:
+        if name == id_column:
+            raise InputError(f"column {_render(name)} is the identity column and cannot have a tolerance")
+        if name not in published.columns:
+            raise InputError(f"numeric column {_render(name)} is not in {published.source}")
+        if name not in numeric:
+            numeric.append(name)
+    for table in (published, reproduced):
+        if id_column not in table.columns:
+            raise InputError(f"{table.source}: no column named {_render(id_column)}")
+
+    out: List[Difference] = []
+    pub_columns, rep_columns = set(published.columns), set(reproduced.columns)
+    for name in published.columns:
+        if name not in rep_columns:
+            out.append(Difference(
+                "missing_column_in_reproduced", f"$.columns[{_quote(name)}]",
+                "column is in the published table but not in the reproduced table",
+            ))
+    for name in reproduced.columns:
+        if name not in pub_columns:
+            out.append(Difference(
+                "extra_column_in_reproduced", f"$.columns[{_quote(name)}]",
+                "column is in the reproduced table but not in the published table",
+            ))
+    common = [name for name in published.columns if name in rep_columns and name != id_column]
+
+    pub_groups = _group_by_key(published.rows, id_column)
+    rep_groups = _group_by_key(reproduced.rows, id_column)
+    for key, group in pub_groups.items():
+        if len(group) > 1:
+            out.append(Difference(
+                "duplicate_key_in_published", _csv_row_path(key),
+                f"key occurs {len(group)} times in the published table; its rows are not compared",
+            ))
+    for key, group in rep_groups.items():
+        if len(group) > 1:
+            out.append(Difference(
+                "duplicate_key_in_reproduced", _csv_row_path(key),
+                f"key occurs {len(group)} times in the reproduced table; its rows are not compared",
+            ))
+    for key, group in pub_groups.items():
+        if key not in rep_groups:
+            out.append(Difference(
+                "missing_in_reproduced", _csv_row_path(key),
+                f"row is in the published table but not in the reproduced table ({id_column} = {_render(key)})",
+                published=dict(group[0]) if len(group) == 1 else _ABSENT,
+            ))
+    for key, group in rep_groups.items():
+        if key not in pub_groups:
+            out.append(Difference(
+                "extra_in_reproduced", _csv_row_path(key),
+                f"row is in the reproduced table but not in the published table ({id_column} = {_render(key)})",
+                reproduced=dict(group[0]) if len(group) == 1 else _ABSENT,
+            ))
+
+    matched = 0
+    for key, group in pub_groups.items():
+        rep_group = rep_groups.get(key)
+        if rep_group is None or len(group) > 1 or len(rep_group) > 1:
+            continue
+        matched += 1
+        pub_row, rep_row = group[0], rep_group[0]
+        row_path = _csv_row_path(key)
+        for name in common:
+            _compare_cell(
+                _child_key(row_path, name), pub_row[name], rep_row[name],
+                name in numeric, abs_tol, rel_tol, out,
+            )
+
+    shared_published = [key for key in pub_groups if key in rep_groups]
+    shared_reproduced = [key for key in rep_groups if key in pub_groups]
+    return CsvComparison(
+        differences=out,
+        matched_rows=matched,
+        row_order_differs=shared_published != shared_reproduced,
+    )
+
+
+def _csv_settings_text(id_column: str, numeric_columns: Sequence[str], abs_tol: float, rel_tol: float) -> str:
+    numeric_text = ", ".join(_render(name) for name in numeric_columns) or "none"
+    return (
+        f"csv, id column {_render(id_column)}, numeric columns: {numeric_text}, "
+        f"abs_tol={abs_tol:g}, rel_tol={rel_tol:g}"
+    )
+
+
+def format_csv_text_report(
+    comparison: CsvComparison,
+    published_name: str,
+    reproduced_name: str,
+    id_column: str,
+    numeric_columns: Sequence[str],
+    abs_tol: float,
+    rel_tol: float,
+) -> str:
+    settings = _csv_settings_text(id_column, numeric_columns, abs_tol, rel_tol)
+    summary = f"{comparison.matched_rows} row(s) matched"
+    if comparison.row_order_differs:
+        summary += "; row order differs and is ignored"
+    diffs = comparison.differences
+    if not diffs:
+        return f"MATCH: {published_name} and {reproduced_name} agree ({settings}; {summary})."
+    lines = [
+        f"DIFFERENCE: {len(diffs)} difference(s) between {published_name} and "
+        f"{reproduced_name} ({settings}; {summary})."
+    ]
+    lines.extend(f"  {diff.describe()}" for diff in diffs)
+    return "\n".join(lines)
+
+
+def format_csv_json_report(
+    comparison: CsvComparison,
+    published_name: str,
+    reproduced_name: str,
+    id_column: str,
+    numeric_columns: Sequence[str],
+    abs_tol: float,
+    rel_tol: float,
+) -> str:
+    report = {
+        "status": "match" if not comparison.differences else "difference",
+        "mode": "csv",
+        "published": published_name,
+        "reproduced": reproduced_name,
+        "id_column": id_column,
+        "numeric_columns": list(numeric_columns),
+        "abs_tol": abs_tol,
+        "rel_tol": rel_tol,
+        "matched_rows": comparison.matched_rows,
+        "row_order_differs": comparison.row_order_differs,
+        "difference_count": len(comparison.differences),
+        "differences": [diff.to_dict() for diff in comparison.differences],
+    }
+    return json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False)
+
+
 def _tolerance_arg(text: str) -> float:
     try:
         value = float(text)
@@ -364,13 +684,50 @@ def build_parser() -> argparse.ArgumentParser:
                         help="relative tolerance for numbers, scaled by the larger magnitude (default: 0)")
     parser.add_argument("--json", action="store_true",
                         help="print the report as JSON instead of text")
+    parser.add_argument("--csv", action="store_true",
+                        help="compare CSV tables; rows are matched by --id-column (see CSV mode in the README)")
+    parser.add_argument("--id-column", metavar="NAME", default=None,
+                        help="CSV mode: the column whose value uniquely identifies each row (required with --csv)")
+    parser.add_argument("--numeric-column", metavar="NAME", action="append", default=None,
+                        help="CSV mode: a column compared with --abs-tol/--rel-tol; repeat for several. "
+                             "All other columns, and the identity column, are compared exactly.")
     return parser
+
+
+def _run_csv(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    numeric = list(dict.fromkeys(args.numeric_column or []))
+    try:
+        published = load_csv_table(args.published, args.id_column)
+        reproduced = load_csv_table(args.reproduced, args.id_column)
+        comparison = compare_csv_tables(
+            published, reproduced, args.id_column, numeric, args.abs_tol, args.rel_tol
+        )
+    except (InputError, ToleranceError) as exc:
+        print(f"error: {exc}", file=err)
+        return EXIT_INPUT_ERROR
+
+    formatter = format_csv_json_report if args.json else format_csv_text_report
+    print(formatter(comparison, args.published, args.reproduced, args.id_column, numeric,
+                    args.abs_tol, args.rel_tol), file=out)
+    return EXIT_MATCH if not comparison.differences else EXIT_DIFFERENCE
 
 
 def main(argv: Optional[Sequence[str]] = None, stdout: Optional[TextIO] = None, stderr: Optional[TextIO] = None) -> int:
     out = stdout if stdout is not None else sys.stdout
     err = stderr if stderr is not None else sys.stderr
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    csv_only = args.id_column is not None or bool(args.numeric_column)
+    if args.csv:
+        if args.id_column is None:
+            parser.error("--csv requires --id-column NAME")
+        if args.id_column == "":
+            parser.error("--id-column must not be empty")
+        if (args.abs_tol > 0 or args.rel_tol > 0) and not args.numeric_column:
+            parser.error("--abs-tol/--rel-tol in CSV mode need at least one --numeric-column")
+        return _run_csv(args, out, err)
+    if csv_only:
+        parser.error("--id-column and --numeric-column are only valid with --csv")
     try:
         published = load_json_file(args.published)
         reproduced = load_json_file(args.reproduced)

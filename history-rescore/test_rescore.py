@@ -68,6 +68,28 @@ def test_read_submissions_guess_blank_fills_only_blanks(tmp_path):
     assert rows[0]["board"] == "T1:val" and rows[1]["board"] == "T1:val"
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("71.25", 71.25), ("1,234.5", 1234.5), ("-3", -3.0), (" 0.5 ", 0.5),
+    ("76,36", None),      # decimal comma: must not become 7636
+    ("1,23", None), ("0x46", None), ("nan", None), ("", None), (None, None),
+])
+def test_parse_float_rejects_decimal_commas(text, expected):
+    assert rs.parse_float(text) == expected
+
+
+def test_decimal_comma_score_is_missing_and_warned(tmp_path):
+    p = tmp_path / "s.csv"
+    p.write_text("submitted,task,file,board,board_score\n"
+                 "x,T1,widget_a.h5ad,T1:val,71.25\n"
+                 'x,T1,widget_b.h5ad,T1:val,"70,50"\n', encoding="utf-8")
+    rs.WARNINGS.clear()
+    rows = rs.read_submissions(p)
+    assert rows[0]["board_score"] == 71.25
+    assert rows[1]["board_score"] is None
+    assert any("line 3" in w and "widget_b.h5ad" in w for w in rs.WARNINGS)
+    rs.WARNINGS.clear()
+
+
 def test_read_submissions_rejects_missing_column(tmp_path):
     p = tmp_path / "s.csv"
     p.write_text("submitted,task,file,board\n", encoding="utf-8")

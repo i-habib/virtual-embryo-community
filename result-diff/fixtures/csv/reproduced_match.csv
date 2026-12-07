@@ -1,0 +1,5 @@
+item_id,label,weight,count,note
+007,delta,3.0,1,leading zero
+A-010,gamma,-0.0001000001,2,ok
+A-002,beta,1.25,7,ok
+A-001,alpha,0.5000004,4,ok

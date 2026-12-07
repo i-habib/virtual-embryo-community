@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from agent_trace_explorer.demo import load_fixture
 from agent_trace_explorer.html import render_trace
 from agent_trace_explorer.parsers import load_trace
 from agent_trace_explorer.summary import summarize
@@ -88,8 +89,7 @@ def test_grader_only_task_still_counts(tmp_path):
 
 
 def test_example_incomplete_run_verdicts():
-    root = Path(__file__).parents[1] / "examples"
-    s = summarize(load_trace(root / "incomplete.jsonl"))
+    s = summarize(load_fixture("incomplete.jsonl"))
     assert s["task_grades"] == {"inspect_h5ad": True, "repair_gene_order": False}
     assert s["task_details"]["repair_gene_order"]["returncode"] == 1
     assert (s["tasks_passed"], s["tasks_total"]) == (1, 2)

@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .demo import write_demo_reports
 from .html import render_comparison, render_trace
 from .parsers import load_trace
 from .summary import summarize
@@ -26,6 +27,8 @@ def main(argv=None) -> None:
     summary_cmd.add_argument("trace")
     summary_cmd.add_argument("--format", default="auto", choices=["auto", "vec-bench", "claude", "generic"])
     summary_cmd.add_argument("--json", action="store_true")
+    demo_cmd = sub.add_parser("demo", help="write the bundled fictional demo reports to a directory you name")
+    demo_cmd.add_argument("-o", "--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.cmd in {"build", "compare"} and args.output.exists():
         inputs = [args.trace] if args.cmd == "build" else [args.a, args.b]
@@ -41,6 +44,9 @@ def main(argv=None) -> None:
         a, b = load_trace(args.a, args.format_a), load_trace(args.b, args.format_b)
         render_comparison(a, b, args.output)
         print(args.output)
+    elif args.cmd == "demo":
+        for path in write_demo_reports(args.output_dir):
+            print(path)
     else:
         s = summarize(load_trace(args.trace, args.format))
         if args.json:

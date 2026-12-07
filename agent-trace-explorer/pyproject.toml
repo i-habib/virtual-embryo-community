@@ -18,3 +18,6 @@ trace-explorer = "agent_trace_explorer.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["agent_trace_explorer*"]
+
+[tool.setuptools.package-data]
+agent_trace_explorer = ["fixtures/*.jsonl"]

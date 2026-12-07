@@ -1,13 +1,12 @@
 from pathlib import Path
 
 from agent_trace_explorer.html import render_comparison, render_trace
-from agent_trace_explorer.parsers import load_trace
+from agent_trace_explorer.demo import load_fixture
 
 
 def test_build_html():
-    root = Path(__file__).parents[1] / "examples"
-    a = load_trace(root / "reference.jsonl")
-    b = load_trace(root / "incomplete.jsonl")
+    a = load_fixture("reference.jsonl")
+    b = load_fixture("incomplete.jsonl")
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "report.html"

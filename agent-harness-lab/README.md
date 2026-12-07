@@ -85,7 +85,7 @@ runs/my-harness/
     ...
 ```
 
-`trace.jsonl` records task starts/ends, stdout/stderr, the agent's exit status, generated artifacts, deterministic grading, wall time, and peak process-tree RSS. Its fields are documented in [`docs/trace-format.md`](docs/trace-format.md). [Agent Trace Explorer](../agent-trace-explorer/) in this repository can turn the file into a filterable HTML timeline or compare two runs.
+`trace.jsonl` records task starts/ends, stdout/stderr, the agent's exit status, generated artifacts, deterministic grading, wall time, and peak process-tree RSS. Its fields are documented in [`docs/trace-format.md`](https://github.com/i-habib/virtual-embryo-community/blob/main/agent-harness-lab/docs/trace-format.md). [Agent Trace Explorer](https://github.com/i-habib/virtual-embryo-community/tree/main/agent-trace-explorer) can turn the file into a filterable HTML timeline or compare two runs.
 
 ### Pass and fail
 
@@ -170,7 +170,7 @@ pytest -q
 
 The tests cover the runner's pass/fail rules, process cleanup, secret redaction, a no-op agent that must fail every task, and graders that reject wrong gene order and invalid expression values.
 
-CI is defined at the repository root in [`.github/workflows/agent-harness-lab-ci.yml`](../.github/workflows/agent-harness-lab-ci.yml). It runs the unit tests and the full deterministic self-test on pushes and pull requests that touch this directory.
+CI is defined at the repository root in [`.github/workflows/agent-harness-lab-ci.yml`](https://github.com/i-habib/virtual-embryo-community/blob/main/.github/workflows/agent-harness-lab-ci.yml). It runs the unit tests and the full deterministic self-test on pushes and pull requests that touch this directory.
 
 ## License
 

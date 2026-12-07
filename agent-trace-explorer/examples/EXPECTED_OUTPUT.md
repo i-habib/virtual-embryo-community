@@ -6,11 +6,11 @@ Run from `agent-trace-explorer/`. Both example traces are fictional: two made-up
 ## 1. Text summaries (no files written)
 
 ```bash
-trace-explorer summary examples/reference.jsonl
+trace-explorer summary agent_trace_explorer/fixtures/reference.jsonl
 ```
 
 ```text
-source: examples/reference.jsonl
+source: agent_trace_explorer/fixtures/reference.jsonl
 format: vec-bench
 events: 14
 tasks: 2/2
@@ -21,11 +21,11 @@ peak RSS: 124.0 MiB
 ```
 
 ```bash
-trace-explorer summary examples/incomplete.jsonl
+trace-explorer summary agent_trace_explorer/fixtures/incomplete.jsonl
 ```
 
 ```text
-source: examples/incomplete.jsonl
+source: agent_trace_explorer/fixtures/incomplete.jsonl
 format: vec-bench
 events: 12
 tasks: 1/2
@@ -38,17 +38,19 @@ peak RSS: 99.0 MiB
 What to look for: `reference` passes both tasks. `incomplete` passes one, because `repair_gene_order` exits with
 return code 1, prints a `KeyError`, and has no `fixed.h5ad` artifact.
 
-## 2. HTML reports (written to `examples/`, git-ignored)
+## 2. HTML reports (written to the directory you name)
 
 ```bash
-python examples/build_demo.py
+trace-explorer demo -o demo-reports
 ```
 
 ```text
-wrote demo HTML
+demo-reports/reference.html
+demo-reports/incomplete.html
+demo-reports/comparison.html
 ```
 
-This creates `examples/reference.html`, `examples/incomplete.html` and `examples/comparison.html`. Open them in a browser.
+This creates the three files in `demo-reports/` and nothing else. Open them in a browser.
 They need no server and load no external JavaScript.
 
 ## 3. Tests

@@ -1,20 +1,21 @@
-from pathlib import Path
-import shutil
-
 import pytest
 
 from agent_trace_explorer.cli import main
+from agent_trace_explorer.demo import fixture
 
-EXAMPLE = Path(__file__).parents[1] / "examples/reference.jsonl"
+
+def _example_bytes() -> bytes:
+    with fixture("reference.jsonl") as path:
+        return path.read_bytes()
 
 
 @pytest.mark.parametrize("mode", ["build", "compare-a", "compare-b"])
 def test_report_cannot_replace_an_input(tmp_path, mode, capsys):
-    original = EXAMPLE.read_bytes()
+    original = _example_bytes()
     a = tmp_path / "a.jsonl"
     b = tmp_path / "b.jsonl"
-    shutil.copyfile(EXAMPLE, a)
-    shutil.copyfile(EXAMPLE, b)
+    a.write_bytes(original)
+    b.write_bytes(original)
     if mode == "build":
         args = ["build", str(a), "-o", str(a)]
     else:
@@ -32,7 +33,7 @@ def test_report_cannot_replace_an_input(tmp_path, mode, capsys):
 def test_hard_link_is_an_alias_for_the_input(tmp_path, capsys):
     trace = tmp_path / "trace.jsonl"
     alias = tmp_path / "alias.html"
-    shutil.copyfile(EXAMPLE, trace)
+    trace.write_bytes(_example_bytes())
     try:
         alias.hardlink_to(trace)
     except OSError:
@@ -43,13 +44,16 @@ def test_hard_link_is_an_alias_for_the_input(tmp_path, capsys):
 
     assert exc.value.code == 2
     assert "output points to an input trace" in capsys.readouterr().err
-    assert trace.read_bytes() == EXAMPLE.read_bytes()
+    assert trace.read_bytes() == _example_bytes()
 
 
 def test_report_can_replace_an_existing_report(tmp_path):
     report = tmp_path / "report.html"
     report.write_text("previous version", encoding="utf-8")
 
-    main(["build", str(EXAMPLE), "-o", str(report)])
+    trace = tmp_path / "trace.jsonl"
+    trace.write_bytes(_example_bytes())
+
+    main(["build", str(trace), "-o", str(report)])
 
     assert "Agent Trace Explorer" in report.read_text(encoding="utf-8")

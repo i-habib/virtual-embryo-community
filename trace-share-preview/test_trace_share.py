@@ -232,7 +232,8 @@ class FormulaicAndBundledTests(unittest.TestCase):
         self.assertNotIn("missing fixed.h5ad", text)
 
     def test_demo_writes_two_summaries_and_leaves_examples_unchanged(self) -> None:
-        examples = sorted(p for p in ts.BUNDLED_EXAMPLES_DIR.iterdir())
+        examples = [ts.BUNDLED_EXAMPLES_DIR / name for name in ts.BUNDLED_EXAMPLES]
+        entries = sorted(p.name for p in ts.BUNDLED_EXAMPLES_DIR.iterdir())
         before = {p.name: p.read_bytes() for p in examples}
         out = self.dir / "demo"
         buf = io.StringIO()
@@ -244,7 +245,7 @@ class FormulaicAndBundledTests(unittest.TestCase):
             rows = list(csv.DictReader(handle))
         self.assertEqual([r["label"] for r in rows], ["task-01", "task-02"])
         self.assertEqual({p.name: p.read_bytes() for p in examples}, before)
-        self.assertEqual(sorted(p.name for p in ts.BUNDLED_EXAMPLES_DIR.iterdir()), sorted(before))
+        self.assertEqual(sorted(p.name for p in ts.BUNDLED_EXAMPLES_DIR.iterdir()), entries)
 
     def test_output_is_deterministic(self) -> None:
         src = _write(self.dir, "f.jsonl", _formulaic_trace(n_tasks=4, fail_every=3))

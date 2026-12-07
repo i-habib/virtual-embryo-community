@@ -1,6 +1,6 @@
 # Agent Trace Explorer
 
-Agent Trace Explorer turns the trace of one agent run into a single static HTML report. Its main input is the `trace.jsonl` written by the companion [Agent Harness Lab](../agent-harness-lab/), which records each task's grader verdict, exit status, timeout, duration, peak memory and artifact hashes. The report shows a per-task table, a filterable timeline of every event, and the captured stdout and stderr. It can also compare two runs side by side. The HTML needs no server and loads no external JavaScript.
+Agent Trace Explorer turns the trace of one agent run into a single static HTML report. Its main input is the `trace.jsonl` written by the companion [Agent Harness Lab](https://github.com/i-habib/virtual-embryo-community/tree/main/agent-harness-lab), which records each task's grader verdict, exit status, timeout, duration, peak memory and artifact hashes. The report shows a per-task table, a filterable timeline of every event, and the captured stdout and stderr. It can also compare two runs side by side. The HTML needs no server and loads no external JavaScript.
 
 The Virtual Embryo Challenge Agent Team track asks teams to preserve complete trajectories, prompts, harness details, tools, permissions, budgets, and the run that produced the final prediction. Raw agent logs are usually hard to inspect. This repo makes them easier to follow without changing the underlying trace.
 
@@ -22,19 +22,36 @@ This installs the `trace-explorer` command. For tests, use `pip install -e '.[de
 
 ## Build a report from a Harness Lab run
 
-Run the harness (see [../agent-harness-lab/](../agent-harness-lab/)), then build the report from the trace it wrote:
+Run the harness (see [Agent Harness Lab](https://github.com/i-habib/virtual-embryo-community/tree/main/agent-harness-lab)), then build the report from the trace it wrote:
 
 ```bash
 vec-agent-bench run --command 'python my_harness.py' --out runs/my-harness
 trace-explorer build runs/my-harness/trace.jsonl -o report.html
 ```
 
-The bundled examples run the same way. They are small hand-written traces that follow [the trace format](../agent-harness-lab/docs/trace-format.md):
+The package bundles two small hand-written traces that follow [the trace format](https://github.com/i-habib/virtual-embryo-community/blob/main/agent-harness-lab/docs/trace-format.md). They are fictional and sit in `agent_trace_explorer/fixtures/`. In a repository checkout they run the same way:
 
 ```bash
-trace-explorer build examples/reference.jsonl -o reference.html
-trace-explorer build examples/incomplete.jsonl -o incomplete.html
+trace-explorer build agent_trace_explorer/fixtures/reference.jsonl -o reference.html
+trace-explorer build agent_trace_explorer/fixtures/incomplete.jsonl -o incomplete.html
 ```
+
+### From an installed wheel
+
+The wheel contains the `agent_trace_explorer` package, its two bundled fictional traces and the `trace-explorer` command. It does not contain `examples/`, `PROTECT_INPUTS.md` or the trace-format document. From an empty directory, this writes the three demo reports into a folder you name and nothing else:
+
+```bash
+trace-explorer demo -o demo-reports
+```
+
+That creates `reference.html`, `incomplete.html` and `comparison.html` in `demo-reports/`. To build a report from a real run, install the Harness Lab wheel as well and run (this works from any directory):
+
+```bash
+vec-agent-bench self-test --out runs/reference
+trace-explorer build runs/reference/trace.jsonl -o report.html
+```
+
+`scripts/check_installed_wheels.sh` in the Harness Lab folder runs this path against freshly built wheels.
 
 Formats: `auto`, `vec-bench`, `claude`, `generic`. Auto-detection picks `vec-bench` when the file has Harness Lab events. Force a parser when detection is ambiguous:
 
@@ -65,12 +82,14 @@ It can also compare two runs side by side, with per-task verdicts and summary nu
 
 ## Quick text summary
 
+With the bundled fictional trace (in a repository checkout):
+
 ```bash
-trace-explorer summary examples/incomplete.jsonl
+trace-explorer summary agent_trace_explorer/fixtures/incomplete.jsonl
 ```
 
 ```text
-source: examples/incomplete.jsonl
+source: agent_trace_explorer/fixtures/incomplete.jsonl
 format: vec-bench
 events: 12
 tasks: 1/2
@@ -85,19 +104,19 @@ Add `--json` for machine-readable output, including `task_grades` and per-task `
 ## Compare runs
 
 ```bash
-trace-explorer compare examples/reference.jsonl examples/incomplete.jsonl -o comparison.html
+trace-explorer compare agent_trace_explorer/fixtures/reference.jsonl agent_trace_explorer/fixtures/incomplete.jsonl -o comparison.html
 ```
 
-[Protecting input traces](PROTECT_INPUTS.md) shows how the command handles an output path that points to one of its inputs.
+[Protecting input traces](https://github.com/i-habib/virtual-embryo-community/blob/main/agent-trace-explorer/PROTECT_INPUTS.md) shows how the command handles an output path that points to one of its inputs.
 
 ## Demo
 
-For a 10-second check with the expected output written out, see [examples/EXPECTED_OUTPUT.md](examples/EXPECTED_OUTPUT.md).
+For a 10-second check with the expected output written out, see [examples/EXPECTED_OUTPUT.md](https://github.com/i-habib/virtual-embryo-community/blob/main/agent-trace-explorer/examples/EXPECTED_OUTPUT.md) (repository checkout).
 
-`examples/` holds two small Harness Lab-style traces: `reference.jsonl`, a clean run, and `incomplete.jsonl`, a run with a failed task, stderr, and no artifact for that task. Generate all three HTML reports:
+The two bundled traces are small Harness Lab-style traces: `reference.jsonl`, a clean run, and `incomplete.jsonl`, a run with a failed task, stderr, and no artifact for that task. This command writes all three HTML reports into the directory you name, from any directory:
 
 ```bash
-python examples/build_demo.py
+trace-explorer demo -o demo-reports
 ```
 
 ## Limits

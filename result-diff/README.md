@@ -34,6 +34,18 @@ python3 result_diff.py fixtures/published.json fixtures/reproduced_diff.json --j
 python3 result_diff.py fixtures/published.json fixtures/invalid_nonfinite.json
 ```
 
+CSV tables (rows matched by an identity column; see [CSV mode](#csv-mode)):
+
+```bash
+# 6. Reordered rows and a 4e-7 change in one numeric column: exit 0 with a tolerance on that column only.
+python3 result_diff.py fixtures/csv/published.csv fixtures/csv/reproduced_match.csv \
+    --csv --id-column item_id --numeric-column weight --abs-tol 1e-6
+
+# 7. Duplicate, missing, extra and changed rows and columns: exit 1, each one listed.
+python3 result_diff.py fixtures/csv/published.csv fixtures/csv/reproduced_diff.csv \
+    --csv --id-column item_id --numeric-column weight --abs-tol 1e-6
+```
+
 Run the tests from this directory:
 
 ```bash
@@ -71,6 +83,65 @@ argparse usage errors also exit with 2.
 
 Tolerances must be finite numbers, zero or greater. Otherwise the tool exits with 2.
 
+## CSV mode
+
+For result tables saved as CSV. Add `--csv` and name the identity column with
+`--id-column`. Rows are matched by that column, so row order does not matter.
+
+```bash
+python3 result_diff.py published.csv reproduced.csv --csv --id-column sample_id \
+    --numeric-column score --numeric-column runtime_s --abs-tol 1e-6 --json
+```
+
+Rules:
+
+- **Identity.** The identity column must exist in both files, and every cell in it must be
+  non-empty. The value is compared exactly as text, so `007` and `7` are different rows.
+  The identity column cannot have a tolerance.
+- **Duplicates.** A key that appears more than once in one file is reported as
+  `duplicate_key_in_published` or `duplicate_key_in_reproduced`. Its rows are not compared,
+  because the match would be ambiguous.
+- **Missing and extra rows.** `missing_in_reproduced` and `extra_in_reproduced`, with the row
+  named by its key, for example `$.rows["A-010"]`.
+- **Columns.** Columns are matched by name, not position. A column found in only one file is
+  `missing_column_in_reproduced` or `extra_column_in_reproduced`.
+- **Cells.** Every cell is compared as exact text, except the columns named with
+  `--numeric-column`. Those cells are parsed as plain decimal numbers (no `nan`, `inf`,
+  underscores or spaces) and compared with `--abs-tol` / `--rel-tol`, using the same formula as
+  JSON numbers. A numeric column cell that is not a plain number is compared as text.
+  In a numeric column, `1` and `1.0` are equal.
+- **Tolerances need a column.** `--abs-tol` or `--rel-tol` without any `--numeric-column` is a
+  usage error, so the tool never silently treats them as global.
+- **Row order** is never a difference. The report says so when the shared rows are in a different
+  order. The JSON report includes `row_order_differs` and `matched_rows`.
+- **Parsing.** UTF-8 (a leading byte-order mark is ignored), a header row, and fully blank lines
+  are skipped. Strict CSV quoting applies. Duplicate column names, ragged rows and an unterminated
+  quote are input errors (exit 2). Cells are not trimmed.
+
+Exit codes are the same as in JSON mode.
+
+### Relevance to the public CSV report artifacts
+
+Several public result files are CSV tables from this repository's analysis folders. Whether this
+mode can compare one directly depends on whether a single column identifies each row:
+
+- Single-column identity that works directly with `--id-column`: `prediction` in
+  `intuition-lab/results/task2_scores.csv`, `task1_scores.csv` and `task3_scores.csv`;
+  `candidate` in the `ensemble-lab/results/t*.csv` tables; `date_utc` in
+  `snapshot-coverage/coverage-through-2026-12-06.csv`. These were checked by counting distinct values
+  per column. The comparator was not run on the real files.
+- No single identity column, so a key column must be built first. `comparison_grid.csv` is keyed
+  by `experiment`, `level_A`, `level_B` and `method`; `scorer-versions/results/grid.csv` by
+  `variant`, `case` and `metric`; `public-board-release-audit/board_presence-through-2026-12-06.csv`
+  by date, phase, split and board key. This tool does not join on composite keys. Add one
+  combined key column first. Without it, repeated keys are reported as duplicates and not compared.
+- Numeric columns that depend on the machine, such as `runtime_s` and `peak_rss_mb` in
+  `scorer-versions/results/grid.csv`, should not be compared exactly. Name only the columns
+  where a tolerance is scientifically meaningful, and leave the rest as exact text.
+
+The tool does not decide which columns or tolerances are meaningful. That choice belongs to the
+person running the check.
+
 ## Library use
 
 ```python
@@ -89,6 +160,10 @@ for diff in rd.compare_results(published, reproduced, abs_tol=1e-6):
   differs only by a tiny numeric amount. `reproduced_diff.json` has several real
   differences. `invalid_*.json` are malformed.
 - `tests/test_result_diff.py`: unit tests and CLI tests.
+- `fixtures/csv/`: toy CSV tables with invented item names. `published.csv` is the reference.
+  `reproduced_match.csv` has reordered rows, CRLF endings and tiny numeric changes.
+  `reproduced_diff.csv` has real disagreements. `invalid_*.csv` are malformed.
+- `tests/test_csv_mode.py`: tests for CSV mode.
 
 ## Scope
 

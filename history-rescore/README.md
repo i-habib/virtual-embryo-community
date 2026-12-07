@@ -109,6 +109,8 @@ How to read the numbers. A small local minus board difference means that the loc
 - Under the full protocol the whole target is loaded for each file, one file at a time in a separate process. The machine used for development has 8 GB of memory. The demo peaked at about 300 MB per scoring process, at 150 cells. That does not show what a full release needs, so check memory on the first full-size run.
 - `export_submissions.js` depends on the layout of the submissions table. If a column is missing it stops and lists the headers it found.
 
+[Score format note](demo/score_format_note.md) explains how exported scores with commas are handled.
+
 ## Demo
 
 `demo/run_demo.sh` runs everything on synthetic data. It downloads veckit's public 150-cell heart samples from GitHub at the pinned commit. The reference is `sample_heart_9.25`, the target is `sample_heart_9.5`, and six predictions are made by transforming the reference only: copy, shrink toward the mean, scale by 1.2 and 0.8, rotate the coordinates by 30 degrees, and blend with a shuffled copy. The board score for each file is one full score with the index's anchors and weights, plus Gaussian noise with sd 1.0. These are not real board values. The demo tests the pipeline and shows how a local rescoring compares with a noisy board.
