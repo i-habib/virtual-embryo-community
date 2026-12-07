@@ -1,0 +1,5 @@
+unit,baseline,method,missing_reason
+device-a,0.40,0.65,
+device-b,0.60,0.75,
+device-c,0.70,,method did not finish
+device-d,,,device unavailable

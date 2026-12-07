@@ -1,0 +1,6 @@
+Complete pairs: 2/4
+Complete-case mean gain: 0.20
+Planned mean gain bounds: [-0.325, 0.425]
+Threshold (0.1): depends on the missing scores
+Missing: 'device-c' ('method did not finish')
+Missing: 'device-d' ('device unavailable')
