@@ -99,6 +99,8 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line
 th { color: var(--muted); font-weight: 600; font-size: .85rem; }
 td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .empty { color: var(--muted); font-style: italic; }
+.recap-preview { margin-top: 12px; }
+.recap-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 26rem; overflow: auto; }
 </style>
 </head>
 <body>
@@ -175,8 +177,15 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     <section class="panel" aria-labelledby="exp-h">
       <h2 id="exp-h">3. Export recap</h2>
-      <p class="note">Downloads a Markdown recap of the selected entries. Best values are recomputed from that selection. Review the included labels and notes before sharing.</p>
-      <button type="button" id="export">Download recap (.md)</button>
+      <p class="note">Best values are recalculated from the selected entries. Check the labels, dates, and scores before sharing.</p>
+      <div class="row">
+        <button type="button" id="export">Download recap (.md)</button>
+        <label><input type="checkbox" id="recap-notes" checked> Include notes in recap</label>
+      </div>
+      <details class="recap-preview" id="recap-preview">
+        <summary>Preview Markdown</summary>
+        <pre id="recap-text" tabindex="0" aria-label="Markdown recap"></pre>
+      </details>
     </section>
   </div>
 </main>
@@ -589,6 +598,7 @@ function describeFilters(f = {}) {
 function buildRecap(allEntries, filters = {}, meta = {}) {
   const annotated = annotateEntries(allEntries);
   const visible = annotateEntries(filterEntries(annotated, filters));
+  const includeNotes = meta.includeNotes !== false;
   const lines = [];
   lines.push(`# ${mdText(meta.title || "Experiment history recap")}`, "");
   lines.push(`Entries in this recap: ${visible.length}.`, "");
@@ -597,7 +607,7 @@ function buildRecap(allEntries, filters = {}, meta = {}) {
   lines.push("## Decisions", "");
   if (!decisions.length) lines.push("None in this view.", "");
   for (const d of decisions) {
-    lines.push(`- ${d.date}: ${mdText(d.label)}${d.note ? ` (${mdText(d.note)})` : ""}`);
+    lines.push(`- ${d.date}: ${mdText(d.label)}${includeNotes && d.note ? ` (${mdText(d.note)})` : ""}`);
   }
   if (decisions.length) lines.push("");
 
@@ -609,10 +619,10 @@ function buildRecap(allEntries, filters = {}, meta = {}) {
     const rows = visible.filter((e) => e.type === "result" && e.metric === metric);
     const direction = rows[0].direction;
     lines.push(`### ${mdText(metric)} (${direction} is better)`, "");
-    lines.push("| Date | Label | Value | Best so far | New best | Note |");
-    lines.push("|---|---|---|---|---|---|");
+    lines.push(`| Date | Label | Value | Best so far | New best |${includeNotes ? " Note |" : ""}`);
+    lines.push(`|---|---|---|---|---|${includeNotes ? "---|" : ""}`);
     for (const r of rows) {
-      lines.push(`| ${r.date} | ${mdCell(r.label)} | ${r.value} | ${r.bestSoFar} | ${r.isNewBest ? "yes" : ""} | ${mdCell(r.note || "")} |`);
+      lines.push(`| ${r.date} | ${mdCell(r.label)} | ${r.value} | ${r.bestSoFar} | ${r.isNewBest ? "yes" : ""} |${includeNotes ? ` ${mdCell(r.note || "")} |` : ""}`);
     }
     const s = summaries.get(metric);
     if (s && s.best) {
@@ -877,13 +887,21 @@ function buildRecap(allEntries, filters = {}, meta = {}) {
     updateFilterNote(visible, annotated);
     renderTimeline(visible);
     renderMetrics(visible, annotated);
+    renderRecapPreview();
+  }
+
+  function recapText() {
+    return buildRecap(state.entries, state.filters, { includeNotes: $("recap-notes").checked });
+  }
+
+  function renderRecapPreview() {
+    $("recap-text").textContent = state.entries && $("recap-preview").open ? recapText() : "";
   }
 
   function exportRecap() {
     if (!state.entries) return;
     readFilters();
-    const text = buildRecap(state.entries, state.filters, { title: "Experiment history recap" });
-    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    const blob = new Blob([recapText()], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = el("a", { href: url, download: "experiment-recap.md" });
     document.body.append(a);
@@ -921,6 +939,8 @@ function buildRecap(allEntries, filters = {}, meta = {}) {
     render();
   });
   $("export").addEventListener("click", exportRecap);
+  $("recap-preview").addEventListener("toggle", renderRecapPreview);
+  $("recap-notes").addEventListener("change", renderRecapPreview);
 })();
 // END UI
 </script>

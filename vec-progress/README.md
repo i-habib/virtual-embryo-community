@@ -9,7 +9,8 @@ Everything is fictional or generic software. The bundled example is a toy text c
 1. Open `index.html` in a browser. It is one file with no dependencies.
 2. Choose "Load fictional example", or pick or drop your own `.csv` or `.json` file.
 3. Filter by type, metric, date range or text, or tick "Only results that set a new best".
-4. Click "Download recap (.md)". The file contains the selected entries. It recalculates best-so-far scores from those entries and leaves out the source filename and filter text. Selected labels and notes are included.
+4. Expand "Preview Markdown" to read the exact text that will download. Clear "Include notes in recap" to omit notes from both decisions and results. Labels, dates and scores remain visible.
+5. Click "Download recap (.md)". The file contains the selected entries. It recalculates best-so-far scores from those entries and leaves out the source filename and filter text.
 
 ## File formats
 

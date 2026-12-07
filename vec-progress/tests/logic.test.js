@@ -300,3 +300,17 @@ test("shared recap omits filtered labels and scores and recomputes best values",
   assert.match(md, /12 \| 12 \| yes/);
   assert.match(md, /Best in this recap: 12/);
 });
+
+test("recap without notes keeps decisions, result labels and scores", () => {
+  const entries = [
+    { id: "d", date: "2026-01-01", type: "decision", label: "Switch baseline", note: "unshared decision text" },
+    { id: "r", date: "2026-01-02", type: "result", label: "New baseline", metric: "score", direction: "higher", value: 12, note: "unshared result text" },
+  ];
+  const shared = api.buildRecap(entries, {}, { includeNotes: false });
+  const full = api.buildRecap(entries);
+  assert.match(full, /unshared decision text/);
+  assert.match(full, /unshared result text/);
+  assert.doesNotMatch(shared, /unshared|\| Note \|/);
+  assert.match(shared, /- 2026-01-01: Switch baseline/);
+  assert.match(shared, /\| 2026-01-02 \| New baseline \| 12 \| 12 \| yes \|\n/);
+});
