@@ -2,12 +2,22 @@
 
 Independent tools, experiments and guides for the [Virtual Embryo Challenge](https://virtualembryo.ai/challenge). Each folder is self-contained, with its own README, tests and install line. The official challenge rules and the `veckit` scorer are the source of truth.
 
+## Try the tools
+
+| Tool | Example | What to look for |
+| --- | --- | --- |
+| History Rescore | [Saved demo report](history-rescore/demo/results_board/RESCORE.md) and [run instructions](history-rescore/#demo) | Compare the local score of each example with its simulated board score. |
+| Submission Blender | [Run the toy example](submission-blender/#run-a-toy-example) | Two tiny matrices show how mean graft changes the column means. |
+| Ensemble Atlas | [Saved results](ensemble-lab/ATLAS_RESULTS.md) and [comparison grid](ensemble-lab/atlas_results/comparison_grid.csv) | See which blend method wins under each controlled case. |
+| Validation-to-test transfer | [Quick look](val-to-test/#quick-look-at-the-saved-results) and [saved report](val-to-test/report.html) | Compare candidate ranks across the paired proxy boards. |
+| Agent Trace Explorer | [Build the demo reports](agent-trace-explorer/#demo) | Compare a complete run with one that has a failed task and missing output. |
+
 ## Getting started
 
 - [ml-guide](ml-guide/): what the data and prediction targets mean, for people who know ML but not single-cell biology. Includes a Colab data tour.
 - [intuition-lab](intuition-lab/): notebooks that break one property of a prediction at a time and show which scorer terms move. The Task 2 controls found the rotation/handedness issue filed upstream as [`veckit#7`](https://github.com/aristoteleo/veckit/issues/7).
 - [scorer-versions](scorer-versions/): which `veckit` you are running. `pip install veckit` gives the unmerged PR #6 code without the rotation fix; this maps every published version and open PR by code hash and measures what each changes.
-- [history-rescore](history-rescore/): once the validation answers are released (20 October), rescore every file your team submitted against them, compare with the board, and see which local signals tracked it before choosing final submissions.
+- [history-rescore](history-rescore/): rescore your saved submissions against released validation answers, compare with the board, and see which local signals tracked it.
 - [metric-lens](metric-lens/): turns a `veckit` metric vector into weighted score contributions and shows how many points each metric could still add.
 
 ## Data

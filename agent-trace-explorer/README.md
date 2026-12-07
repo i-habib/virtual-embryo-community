@@ -90,6 +90,8 @@ trace-explorer compare examples/reference.jsonl examples/incomplete.jsonl -o com
 
 ## Demo
 
+For a 10-second check with the expected output written out, see [examples/EXPECTED_OUTPUT.md](examples/EXPECTED_OUTPUT.md).
+
 `examples/` holds two small Harness Lab-style traces: `reference.jsonl`, a clean run, and `incomplete.jsonl`, a run with a failed task, stderr, and no artifact for that task. Generate all three HTML reports:
 
 ```bash

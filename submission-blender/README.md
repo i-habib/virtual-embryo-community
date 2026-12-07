@@ -2,6 +2,18 @@
 
 `vec-blend` combines two compatible Virtual Embryo prediction files when they are good at different parts of the problem. It works on the `.h5ad` predictions themselves and does not use leaderboard scores or hidden-target feedback.
 
+## Run a toy example
+
+From this directory, [install the package](#install) and run:
+
+```bash
+python examples/toy_blend.py
+```
+
+The example creates temporary files from two invented three-row matrices, runs
+the same command-line blend used below, and opens the saved result. The output
+column means are `[7.0, 14.0]`, the means of the first input.
+
 ## Blend methods
 
 ### Population mixture

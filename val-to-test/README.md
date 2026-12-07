@@ -39,6 +39,18 @@ Scoring uses veckit at commit `cc3859a`, T2 heart, the last input stage as refer
 recomputed for each pair and seed: floor = `copy_last`, ceiling = a seeded split-half of the target. Skill is
 `metric_skill` from `../metric-lens`, and the headline uses the eight T2 heart weights of `T2:heart:val_extrap`.
 
+## Quick look at the saved results
+
+The command reads the saved analysis and prints the headline tables using the Python standard library.
+
+```
+python show_saved.py
+```
+
+It prints the top three candidates on each side, the validation-test rank agreement with its intervals, and the regret
+table for R1 to R3. The Results section below gives the same numbers. `report.html` has
+the full tables and figures.
+
 ## How to run
 
 ```
@@ -47,7 +59,7 @@ export VEC_STAGE_DIR=/path/to/directory/with/released/stages
 python prepare.py --config configs/heart_now.json   # subsample stages to work/heart_now
 python score.py --config configs/heart_now.json     # one subprocess per job; resumes from results/scores.jsonl
 python analyse.py --config configs/heart_now.json   # writes results/analysis.json and report.html
-python -m pytest -q
+python -m pytest -q   # test_worker.py needs veckit installed; the other tests run without it
 ```
 
 Stage files are read in backed mode and only the subsampled rows are loaded. A job key includes a pair signature (stage
