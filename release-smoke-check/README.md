@@ -106,7 +106,8 @@ release-smoke-check 0.2.0: PASS (5 of 5 declared items present and valid)
 The local verdict is still PASS in that case, which is why the comparison is needed. The comparison is recorded under `comparison` in the receiver's JSON receipt, and under a `Comparison with author receipt` section in the Markdown.
 
 Limits:
-- A receipt written by 0.1.0 has no hash for unpinned files. The comparison then checks only status and size for those files, and the result counts them as `entries_without_author_hash`. Ask the author to re-run with 0.2.0 if you need the hashes.
+- A receipt written by 0.1.0 has no hash for unpinned files. The comparison then checks only status and size for those files. The output says `PARTIAL MATCH` instead of `MATCH`, the Markdown says `PARTIAL`, and the JSON sets `content_fully_compared` to `false`; the count is in `entries_without_author_hash`. The exit code is still 0 in that case, so read the line, not only the code. Ask the author to re-run with 0.2.0 if you need the hashes.
+- The receiver's `--json` and `--md` paths may not be the author's receipt file. The tool refuses that with exit 2 and writes nothing.
 - The receiver must get the author's receipt by a channel the receiver trusts. A receipt sent with the folder can be swapped along with the folder. The comparison proves the folder matches the receipt, not who wrote the receipt.
 - The comparison does not cover undeclared files (see above).
 - If the author's receipt says FAIL, a matching folder still exits 1.
@@ -124,7 +125,7 @@ A saved example of the failing demo receipt is in [demo/example_receipt_incomple
 ## Files
 
 - `release_smoke_check.py`: the tool.
-- `test_release_smoke_check.py`: 39 narrow tests for manifest validation, every status, receipt rules, the receiver comparison, and the no-side-effects guarantee.
+- `test_release_smoke_check.py`: 41 narrow tests for manifest validation, every status, receipt rules, the receiver comparison, and the no-side-effects guarantee.
 - `demo/bundle_complete/`: a fictional toy release that passes.
 - `demo/bundle_incomplete/`: the same release with one expected output removed.
 - `demo/example_receipt_incomplete.md`: the Markdown receipt from the incomplete demo.

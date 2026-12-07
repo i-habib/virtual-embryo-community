@@ -364,11 +364,52 @@ class ReceiverCompareTests(unittest.TestCase):
         for rec in old["entries"]:
             rec["sha256"] = None
         self.author_receipt.write_text(json.dumps(old), encoding="utf-8")
-        code, _, _ = self.check()
+        code, out, _ = self.check("--md", str(self.tmp / "receiver.md"))
         self.assertEqual(code, rsc.EXIT_PASS)
         comp = self.receiver_receipt()["comparison"]
         self.assertEqual(comp["entries_hash_compared"], 0)
         self.assertEqual(comp["entries_without_author_hash"], 5)
+        # Status and size agree, but the bytes were never compared: this must not read as a full MATCH.
+        self.assertFalse(comp["content_fully_compared"])
+        self.assertIn("PARTIAL MATCH author receipt author_receipt.json", out)
+        self.assertNotIn("  MATCH author receipt", out)
+        md = (self.tmp / "receiver.md").read_text(encoding="utf-8")
+        self.assertIn("PARTIAL: content was not compared for 5 entr(ies)", md)
+        self.assertNotIn("matches the author's receipt", md)
+
+    def test_full_hash_match_is_reported_as_a_full_match(self) -> None:
+        code, out, _ = self.check()
+        self.assertEqual(code, rsc.EXIT_PASS)
+        self.assertIn("  MATCH author receipt author_receipt.json", out)
+        self.assertNotIn("PARTIAL", out)
+        self.assertTrue(self.receiver_receipt()["comparison"]["content_fully_compared"])
+
+    def test_receiver_output_cannot_overwrite_the_author_receipt(self) -> None:
+        before = self.author_receipt.read_bytes()
+        for flag in ("--json", "--md"):
+            with self.subTest(flag=flag):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    code = rsc.main([str(self.received), "--compare-with", str(self.author_receipt),
+                                     flag, str(self.author_receipt)])
+                self.assertEqual(code, rsc.EXIT_USAGE)
+                self.assertIn("refusing to overwrite the author's receipt", err.getvalue())
+                self.assertEqual(self.author_receipt.read_bytes(), before)
+
+    def test_output_cannot_overwrite_a_hard_linked_author_receipt(self) -> None:
+        alias = self.tmp / "alias.json"
+        try:
+            alias.hardlink_to(self.author_receipt)
+        except OSError:
+            self.skipTest("hard links are unavailable")
+        before = self.author_receipt.read_bytes()
+
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = rsc.main([str(self.received), "--compare-with", str(self.author_receipt),
+                             "--json", str(alias)])
+
+        self.assertEqual(code, rsc.EXIT_USAGE)
+        self.assertEqual(self.author_receipt.read_bytes(), before)
 
     def test_author_fail_with_matching_folder_still_exits_1(self) -> None:
         (self.received / "README.md").unlink()

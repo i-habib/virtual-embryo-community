@@ -221,6 +221,9 @@ def compare_with_author(author: object, receipt: dict, author_name: str) -> dict
         "differences": diffs,
         "entries_hash_compared": hashed,
         "entries_without_author_hash": unhashed,
+        # False when some entries had no author hash: their bytes were not compared,
+        # only their status and size. Such a match must not be presented as a full match.
+        "content_fully_compared": unhashed == 0,
     }
 
 
@@ -290,10 +293,13 @@ def render_markdown(receipt: dict) -> str:
     ]
     comp = receipt.get("comparison")
     if comp is not None:
-        if comp["matches"]:
+        if not comp["matches"]:
+            result = f"{len(comp['differences'])} difference(s) from the author's receipt"
+        elif comp["content_fully_compared"]:
             result = "matches the author's receipt"
         else:
-            result = f"{len(comp['differences'])} difference(s) from the author's receipt"
+            result = ("no differences in status or size, but PARTIAL: content was not compared for "
+                      f"{comp['entries_without_author_hash']} entr(ies) with no author hash")
         lines += [
             "## Comparison with author receipt",
             "",
@@ -311,6 +317,10 @@ def render_markdown(receipt: dict) -> str:
     return "\n".join(lines)
 
 
+def _same_path(a: Path, b: Path) -> bool:
+    return a.resolve() == b.resolve() or (a.exists() and b.exists() and a.samefile(b))
+
+
 def run(args: argparse.Namespace) -> int:
     bundle = Path(args.bundle)
     if not bundle.is_dir():
@@ -323,9 +333,17 @@ def run(args: argparse.Namespace) -> int:
     if not manifest_path.is_file():
         raise UsageError(f"no manifest at {manifest_path} (pass --manifest PATH)")
 
-    for out in (args.json, args.md):
-        if out and _is_within(Path(out).resolve(), root):
+    destinations = [Path(out) for out in (args.json, args.md) if out]
+    if len(destinations) == 2 and _same_path(*destinations):
+        raise UsageError("choose different paths for the JSON and Markdown receipts")
+    for out in destinations:
+        if _is_within(out.resolve(), root):
             raise UsageError("refusing to write a receipt inside the bundle folder; choose a path outside it")
+        if _same_path(out, manifest_path):
+            raise UsageError("refusing to overwrite the manifest")
+        if args.compare_with and _same_path(out, Path(args.compare_with)):
+            raise UsageError(f"refusing to overwrite the author's receipt {args.compare_with}; "
+                             "choose a different --json/--md path")
 
     try:
         raw = manifest_path.read_bytes()
@@ -333,6 +351,9 @@ def run(args: argparse.Namespace) -> int:
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise UsageError(f"manifest is not readable UTF-8 JSON: {exc}") from exc
     label, entries = parse_manifest(data)
+    for out in destinations:
+        if out.exists() and any(_same_path(out, root / entry.path) for entry in entries):
+            raise UsageError("refusing to overwrite a declared bundle file")
     manifest_sha256 = hashlib.sha256(raw).hexdigest()
 
     results = [check_entry(root, entry) for entry in entries]
@@ -364,10 +385,13 @@ def run(args: argparse.Namespace) -> int:
             print(f"  FAIL  {rec['status']:<14} [{rec['kind']}] {rec['path']}: {rec['detail']}")
     comp = receipt.get("comparison")
     if comp is not None:
-        if comp["matches"]:
+        if comp["matches"] and comp["content_fully_compared"]:
             print(f"  MATCH author receipt {comp['author_receipt_file_name']} "
-                  f"({comp['entries_hash_compared']} entries hash-compared, "
-                  f"{comp['entries_without_author_hash']} without an author hash)")
+                  f"({comp['entries_hash_compared']} entries hash-compared)")
+        elif comp["matches"]:
+            print(f"  PARTIAL MATCH author receipt {comp['author_receipt_file_name']}: "
+                  f"status and size agree, but the content of {comp['entries_without_author_hash']} "
+                  f"entr(ies) was NOT compared (no author hash; the author's receipt is from an older tool)")
         else:
             print(f"  MISMATCH against author receipt {comp['author_receipt_file_name']}:")
             for d in comp["differences"]:
