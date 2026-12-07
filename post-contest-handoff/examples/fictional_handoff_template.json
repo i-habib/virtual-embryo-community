@@ -1,0 +1,165 @@
+{
+  "template_version": 1,
+  "project": {
+    "name": "fgs, a fictional grid solver",
+    "contest": "Example Grid Challenge 2026 (fictional contest, invented for this example)",
+    "summary": "A made-up numeric package that solves a two-dimensional heat equation on a grid, used here only to show the handoff format. The contest scored grid errors and iteration counts for three submitted preconditioners. The contest has closed; the maintainer is handing the repository to a new owner and listing what is still open.",
+    "as_of": "2026-09-30"
+  },
+  "contributors": [
+    {
+      "id": "maint-a",
+      "name": "Maintainer A",
+      "role": "maintainer",
+      "areas": ["solver core", "release tags"],
+      "active": true
+    },
+    {
+      "id": "org-b",
+      "name": "Organizer B",
+      "role": "organizer",
+      "areas": ["scoring rules"],
+      "active": false
+    },
+    {
+      "id": "entrant-c",
+      "name": "Entrant C",
+      "role": "entrant",
+      "areas": ["preconditioner A experiments"],
+      "active": true
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "code-solver",
+      "kind": "code",
+      "location": "https://example.org/fgs/tree/v1.2.0",
+      "visibility": "public",
+      "description": "Solver source at the tagged release v1.2.0."
+    },
+    {
+      "id": "report-tables",
+      "kind": "report",
+      "location": "reports/tables_v1.2.0.md",
+      "visibility": "public",
+      "description": "Reproduction tables written by the release script."
+    },
+    {
+      "id": "config-demo",
+      "kind": "config",
+      "location": "configs/demo_grid.json",
+      "visibility": "public",
+      "description": "The 32 by 32 demo grid used by the first command below."
+    }
+  ],
+  "commands": [
+    {
+      "id": "run-demo",
+      "purpose": "Solve the 32 by 32 demo grid",
+      "command": "python -m fgs.solve --config configs/demo_grid.json --out out/demo.json",
+      "requires": "Python 3.10 or later, numpy"
+    },
+    {
+      "id": "run-tests",
+      "purpose": "Run the unit tests",
+      "command": "python -m pytest -q",
+      "requires": "pytest"
+    },
+    {
+      "id": "rebuild-tables",
+      "purpose": "Regenerate the reproduction tables from a finished run",
+      "command": "python scripts/make_tables.py --runs out/ --out reports/",
+      "requires": "a completed run in out/"
+    }
+  ],
+  "reproduction": {
+    "status": "partly_reproduced",
+    "checked_on": "2026-09-28",
+    "environment": "One reviewer laptop, Python 3.11, numpy 1.26 (placeholder values for this example)",
+    "matched": [
+      "Table 1 (grid error): within 1e-3 of the published value at all four grid sizes",
+      "Table 3 (iteration counts for the baseline solver): exact match"
+    ],
+    "not_matched": [
+      "Table 2 (wall-clock time): not compared, because timings depend on the machine",
+      "Table 4 (preconditioner A, 12 iterations published, 14 observed): not reproduced; see question q-1"
+    ]
+  },
+  "ownership": [
+    {
+      "id": "own-release",
+      "item": "Release tags and package uploads",
+      "owner": "maint-a",
+      "status": "owned",
+      "decision": "Maintainer A keeps release rights. No change."
+    },
+    {
+      "id": "own-scoring",
+      "item": "Scoring rules script",
+      "owner": "unassigned",
+      "status": "open",
+      "decision": "Organizer B has left the project. Nobody has taken over the scoring script yet."
+    },
+    {
+      "id": "own-precond",
+      "item": "Preconditioner A experiment branch",
+      "owner": "entrant-c",
+      "status": "transferred",
+      "decision": "Entrant C agreed to keep the branch and the experiment notes."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "q-1",
+      "question": "Does preconditioner A need 12 or 14 iterations on the reference machine, or is the difference caused by the BLAS build?",
+      "blocking": true,
+      "suggested_owner": "entrant-c"
+    },
+    {
+      "id": "q-2",
+      "question": "Who approves changes to the scoring script now that the contest has closed?",
+      "blocking": true,
+      "suggested_owner": "unassigned"
+    },
+    {
+      "id": "q-3",
+      "question": "Should the timing table be left out of the public report?",
+      "blocking": false,
+      "suggested_owner": "maint-a"
+    }
+  ],
+  "caveats": [
+    {
+      "id": "cv-1",
+      "text": "Only one machine was used for reproduction, so timings cannot be compared across machines."
+    },
+    {
+      "id": "cv-2",
+      "text": "The demo grid is 32 by 32. Results at the production grid sizes were not checked."
+    }
+  ],
+  "next_steps": [
+    {
+      "id": "ns-1",
+      "action": "Ask Entrant C to rerun the iteration count on the reference BLAS build (q-1).",
+      "owner": "entrant-c",
+      "status": "todo"
+    },
+    {
+      "id": "ns-2",
+      "action": "Decide who maintains the scoring script (q-2).",
+      "owner": "maint-a",
+      "status": "todo"
+    },
+    {
+      "id": "ns-3",
+      "action": "Record the commit hash that produced Table 3 in the report header.",
+      "owner": "maint-a",
+      "status": "done"
+    }
+  ],
+  "contact": {
+    "channel": "issue_tracker",
+    "where": "https://example.org/fgs/issues"
+  }
+}
