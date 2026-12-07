@@ -1,0 +1,23 @@
+id,date,type,label,metric,direction,value,note
+d-2026-01-05,2026-01-05,decision,Adopt character n-gram features,,,,Word features were too sparse on the toy set
+r-001,2026-01-05,result,Word baseline,accuracy,higher,0.71,
+r-002,2026-01-05,result,Word baseline,macro_f1,higher,0.64,
+r-003,2026-01-05,result,Word baseline,runtime_s,lower,12.4,
+r-004,2026-01-12,result,Character 3-5 grams,accuracy,higher,0.76,
+r-005,2026-01-12,result,Character 3-5 grams,macro_f1,higher,0.69,
+r-006,2026-01-12,result,Character 3-5 grams,runtime_s,lower,31.8,
+d-2026-01-20,2026-01-20,decision,Keep a 60 second runtime budget,,,,Runs above 60 s are rejected by the toy CI job
+r-007,2026-01-26,result,Character 3-5 grams + length feature,accuracy,higher,0.75,
+r-008,2026-01-26,result,Character 3-5 grams + length feature,macro_f1,higher,0.7,
+r-009,2026-01-26,result,Character 3-5 grams + length feature,runtime_s,lower,33.1,
+r-010,2026-02-02,result,Small ensemble (3 models),accuracy,higher,0.79,
+r-011,2026-02-02,result,Small ensemble (3 models),macro_f1,higher,0.74,
+r-012,2026-02-02,result,Small ensemble (3 models),runtime_s,lower,71.6,
+d-2026-02-09,2026-02-09,decision,Drop the ensemble,,,,It misses the 60 s budget on the toy CI runner
+r-013,2026-02-16,result,Distilled single model,accuracy,higher,0.78,
+r-014,2026-02-16,result,Distilled single model,macro_f1,higher,0.73,
+r-015,2026-02-16,result,Distilled single model,runtime_s,lower,28.0,
+d-2026-02-23,2026-02-23,decision,Make the distilled model the candidate,,,,Best accuracy inside the runtime budget
+r-016,2026-03-02,result,Distilled + tuned threshold,accuracy,higher,0.78,
+r-017,2026-03-02,result,Distilled + tuned threshold,macro_f1,higher,0.75,
+r-018,2026-03-02,result,Distilled + tuned threshold,runtime_s,lower,28.4,

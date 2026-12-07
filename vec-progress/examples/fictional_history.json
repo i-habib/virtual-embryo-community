@@ -1,0 +1,224 @@
+{
+  "entries": [
+    {
+      "id": "d-2026-01-05",
+      "date": "2026-01-05",
+      "type": "decision",
+      "label": "Adopt character n-gram features",
+      "metric": null,
+      "direction": null,
+      "value": null,
+      "note": "Word features were too sparse on the toy set"
+    },
+    {
+      "id": "r-001",
+      "date": "2026-01-05",
+      "type": "result",
+      "label": "Word baseline",
+      "metric": "accuracy",
+      "direction": "higher",
+      "value": 0.71,
+      "note": null
+    },
+    {
+      "id": "r-002",
+      "date": "2026-01-05",
+      "type": "result",
+      "label": "Word baseline",
+      "metric": "macro_f1",
+      "direction": "higher",
+      "value": 0.64,
+      "note": null
+    },
+    {
+      "id": "r-003",
+      "date": "2026-01-05",
+      "type": "result",
+      "label": "Word baseline",
+      "metric": "runtime_s",
+      "direction": "lower",
+      "value": 12.4,
+      "note": null
+    },
+    {
+      "id": "r-004",
+      "date": "2026-01-12",
+      "type": "result",
+      "label": "Character 3-5 grams",
+      "metric": "accuracy",
+      "direction": "higher",
+      "value": 0.76,
+      "note": null
+    },
+    {
+      "id": "r-005",
+      "date": "2026-01-12",
+      "type": "result",
+      "label": "Character 3-5 grams",
+      "metric": "macro_f1",
+      "direction": "higher",
+      "value": 0.69,
+      "note": null
+    },
+    {
+      "id": "r-006",
+      "date": "2026-01-12",
+      "type": "result",
+      "label": "Character 3-5 grams",
+      "metric": "runtime_s",
+      "direction": "lower",
+      "value": 31.8,
+      "note": null
+    },
+    {
+      "id": "d-2026-01-20",
+      "date": "2026-01-20",
+      "type": "decision",
+      "label": "Keep a 60 second runtime budget",
+      "metric": null,
+      "direction": null,
+      "value": null,
+      "note": "Runs above 60 s are rejected by the toy CI job"
+    },
+    {
+      "id": "r-007",
+      "date": "2026-01-26",
+      "type": "result",
+      "label": "Character 3-5 grams + length feature",
+      "metric": "accuracy",
+      "direction": "higher",
+      "value": 0.75,
+      "note": null
+    },
+    {
+      "id": "r-008",
+      "date": "2026-01-26",
+      "type": "result",
+      "label": "Character 3-5 grams + length feature",
+      "metric": "macro_f1",
+      "direction": "higher",
+      "value": 0.7,
+      "note": null
+    },
+    {
+      "id": "r-009",
+      "date": "2026-01-26",
+      "type": "result",
+      "label": "Character 3-5 grams + length feature",
+      "metric": "runtime_s",
+      "direction": "lower",
+      "value": 33.1,
+      "note": null
+    },
+    {
+      "id": "r-010",
+      "date": "2026-02-02",
+      "type": "result",
+      "label": "Small ensemble (3 models)",
+      "metric": "accuracy",
+      "direction": "higher",
+      "value": 0.79,
+      "note": null
+    },
+    {
+      "id": "r-011",
+      "date": "2026-02-02",
+      "type": "result",
+      "label": "Small ensemble (3 models)",
+      "metric": "macro_f1",
+      "direction": "higher",
+      "value": 0.74,
+      "note": null
+    },
+    {
+      "id": "r-012",
+      "date": "2026-02-02",
+      "type": "result",
+      "label": "Small ensemble (3 models)",
+      "metric": "runtime_s",
+      "direction": "lower",
+      "value": 71.6,
+      "note": null
+    },
+    {
+      "id": "d-2026-02-09",
+      "date": "2026-02-09",
+      "type": "decision",
+      "label": "Drop the ensemble",
+      "metric": null,
+      "direction": null,
+      "value": null,
+      "note": "It misses the 60 s budget on the toy CI runner"
+    },
+    {
+      "id": "r-013",
+      "date": "2026-02-16",
+      "type": "result",
+      "label": "Distilled single model",
+      "metric": "accuracy",
+      "direction": "higher",
+      "value": 0.78,
+      "note": null
+    },
+    {
+      "id": "r-014",
+      "date": "2026-02-16",
+      "type": "result",
+      "label": "Distilled single model",
+      "metric": "macro_f1",
+      "direction": "higher",
+      "value": 0.73,
+      "note": null
+    },
+    {
+      "id": "r-015",
+      "date": "2026-02-16",
+      "type": "result",
+      "label": "Distilled single model",
+      "metric": "runtime_s",
+      "direction": "lower",
+      "value": 28.0,
+      "note": null
+    },
+    {
+      "id": "d-2026-02-23",
+      "date": "2026-02-23",
+      "type": "decision",
+      "label": "Make the distilled model the candidate",
+      "metric": null,
+      "direction": null,
+      "value": null,
+      "note": "Best accuracy inside the runtime budget"
+    },
+    {
+      "id": "r-016",
+      "date": "2026-03-02",
+      "type": "result",
+      "label": "Distilled + tuned threshold",
+      "metric": "accuracy",
+      "direction": "higher",
+      "value": 0.78,
+      "note": null
+    },
+    {
+      "id": "r-017",
+      "date": "2026-03-02",
+      "type": "result",
+      "label": "Distilled + tuned threshold",
+      "metric": "macro_f1",
+      "direction": "higher",
+      "value": 0.75,
+      "note": null
+    },
+    {
+      "id": "r-018",
+      "date": "2026-03-02",
+      "type": "result",
+      "label": "Distilled + tuned threshold",
+      "metric": "runtime_s",
+      "direction": "lower",
+      "value": 28.4,
+      "note": null
+    }
+  ]
+}

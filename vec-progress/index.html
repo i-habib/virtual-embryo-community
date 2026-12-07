@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Experiment history log</title>
+<style>
+:root {
+  --bg: #f6f6f3; --fg: #1c1f23; --muted: #5a616b; --panel: #ffffff; --line: #d7dbe0;
+  --accent: #1f5fa8; --best: #17794a; --decision: #8a5a00; --error: #a32020; --chip: #eaeef4;
+  --focus: #1f5fa8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a; --fg: #e7e9ec; --muted: #a2a9b3; --panel: #1d2026; --line: #3a4048;
+    --accent: #7fb2f0; --best: #5fd39a; --decision: #f0b85a; --error: #ff8a8a; --chip: #2a3039;
+    --focus: #7fb2f0;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --fg: #e7e9ec; --muted: #a2a9b3; --panel: #1d2026; --line: #3a4048;
+  --accent: #7fb2f0; --best: #5fd39a; --decision: #f0b85a; --error: #ff8a8a; --chip: #2a3039;
+  --focus: #7fb2f0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main, header { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 28px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.2rem; margin: 0 0 12px; }
+h3 { font-size: 1.05rem; margin: 18px 0 4px; }
+.eyebrow { margin: 0; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.lede { margin: 6px 0 16px; color: var(--muted); max-width: 70ch; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 8px; background: var(--panel); padding: 6px 10px; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px; margin: 16px 0;
+}
+button, .button, select, input {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 7px; padding: 7px 12px; min-height: 40px;
+}
+button { cursor: pointer; background: var(--accent); color: #fff; border-color: transparent; }
+button.quiet { background: transparent; color: var(--fg); border-color: var(--line); }
+button:focus-visible, select:focus-visible, input:focus-visible, .drop:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+button:disabled { opacity: .5; cursor: default; }
+input[type="file"] { padding: 6px; min-height: 0; max-width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.drop {
+  margin-top: 12px; border: 2px dashed var(--line); border-radius: 10px; padding: 18px;
+  text-align: center; color: var(--muted);
+}
+.drop.over { border-color: var(--accent); color: var(--fg); }
+.fineprint { color: var(--muted); font-size: .88rem; margin: 12px 0 0; }
+.errors { border: 1px solid var(--error); border-radius: 8px; padding: 10px 14px; margin-top: 12px; color: var(--error); }
+.errors h3 { margin-top: 0; color: var(--error); }
+.errors ul { margin: 0; padding-left: 20px; color: var(--fg); }
+.status { color: var(--muted); min-height: 1.5em; margin: 10px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; }
+.stats div { background: var(--chip); border-radius: 8px; padding: 10px 12px; }
+.stats dt { color: var(--muted); font-size: .85rem; }
+.stats dd { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 14px; align-items: end; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+.filters .wide { grid-column: span 2; }
+.filters .check { flex-direction: row; align-items: center; gap: 8px; min-height: 40px; color: var(--fg); }
+.filters .check input { min-height: 0; width: 18px; height: 18px; }
+.filters select, .filters input { width: 100%; }
+@media (max-width: 560px) { .filters .wide { grid-column: auto; } }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.timeline li:first-child { border-top: 0; }
+.timeline time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: .78rem; border-radius: 999px; padding: 1px 9px; background: var(--chip); margin-right: 6px; }
+.tag.decision { color: var(--decision); font-weight: 600; }
+.tag.best { color: var(--best); font-weight: 600; }
+.muted { color: var(--muted); }
+.note { color: var(--muted); font-size: .92rem; margin: 2px 0 0; }
+.metric-block { border-top: 1px solid var(--line); padding-top: 6px; }
+.metric-block:first-child { border-top: 0; }
+svg.chart { width: 100%; height: auto; display: block; margin: 8px 0; }
+svg.chart .axis { stroke: var(--line); }
+svg.chart text { fill: var(--muted); font-size: 12px; }
+svg.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; }
+svg.chart .pt { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+svg.chart .pt.best { fill: var(--best); stroke: var(--best); }
+svg.chart .dec { stroke: var(--decision); stroke-dasharray: 4 4; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="eyebrow">Local page · no network · no telemetry</p>
+  <h1>Experiment history log</h1>
+  <p class="lede">Load your own run log as CSV or JSON. Review dated decisions and results one metric at a time, filter them, and download a text recap. Nothing leaves this page.</p>
+</header>
+
+<main id="main">
+  <section class="panel" aria-labelledby="load-h">
+    <h2 id="load-h">1. Load a history</h2>
+    <div class="row">
+      <input type="file" id="file" accept=".csv,.json,text/csv,application/json" aria-describedby="format-help">
+      <button type="button" id="example" class="quiet">Load fictional example</button>
+    </div>
+    <div class="drop" id="drop" tabindex="0">or drop a .csv or .json file here</div>
+    <div id="errors" class="errors" role="alert" hidden></div>
+    <p id="status" class="status" role="status"></p>
+    <p id="format-help" class="fineprint">
+      CSV needs exactly these columns, in any order: <code>id,date,type,label,metric,direction,value,note</code>.
+      JSON is either an array of entries or an object whose only key is <code>"entries"</code>.
+      Dates are <code>YYYY-MM-DD</code>. Numbers use a dot and no thousands separator.
+      A bad row rejects the whole file and nothing is imported. The README lists every rule.
+    </p>
+  </section>
+
+  <div id="workspace" hidden>
+    <section class="panel" aria-labelledby="sum-h">
+      <h2 id="sum-h">Summary</h2>
+      <p class="muted" id="source-line"></p>
+      <dl class="stats" id="summary"></dl>
+    </section>
+
+    <section class="panel" aria-labelledby="filter-h">
+      <h2 id="filter-h">2. Filter</h2>
+      <div class="filters">
+        <label>Type
+          <select id="f-type">
+            <option value="all">All entries</option>
+            <option value="decision">Decisions only</option>
+            <option value="result">Results only</option>
+          </select>
+        </label>
+        <label>Metric
+          <select id="f-metric"></select>
+        </label>
+        <label>From
+          <input type="date" id="f-from">
+        </label>
+        <label>To
+          <input type="date" id="f-to">
+        </label>
+        <label class="wide">Search label or note
+          <input type="search" id="f-search" placeholder="for example: budget">
+        </label>
+        <label class="check"><input type="checkbox" id="f-best"> Only results that set a new best</label>
+        <div class="row"><button type="button" id="f-clear" class="quiet">Clear filters</button></div>
+      </div>
+      <p class="note" id="filter-note"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="tl-h">
+      <h2 id="tl-h">Timeline</h2>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <section class="panel" aria-labelledby="met-h">
+      <h2 id="met-h">Within-metric results</h2>
+      <p class="note">Each metric is compared only with itself. &ldquo;Best so far&rdquo; uses all history, so the flags do not change when you filter. Dashed lines in the chart mark every decision inside that metric's date range.</p>
+      <div id="metrics"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="exp-h">
+      <h2 id="exp-h">3. Export recap</h2>
+      <p class="note">Downloads a Markdown file that reflects the current filters. It is created in this page and saved by your browser.</p>
+      <button type="button" id="export">Download recap (.md)</button>
+    </section>
+  </div>
+</main>
+
+<script>
+// BEGIN LOGIC
+"use strict";
+
+const HISTORY_LIMITS = Object.freeze({ maxBytes: 5 * 1024 * 1024, maxRows: 10000, maxLabel: 200, maxNote: 1000, maxShownErrors: 50 });
+const CSV_COLUMNS = Object.freeze(["id", "date", "type", "label", "metric", "direction", "value", "note"]);
+const ENTRY_TYPES = Object.freeze(["decision", "result"]);
+const DIRECTIONS = Object.freeze(["higher", "lower"]);
+const ID_RE = /^[A-Za-z0-9._-]{1,64}$/;
+const METRIC_RE = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DECIMAL_RE = /^-?(0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?$/;
+const CONTROL_RE = /[\u0000-\u001f\u007f]/;
+const NOTE_CONTROL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+
+const EXAMPLE_CSV = `id,date,type,label,metric,direction,value,note
+d-2026-01-05,2026-01-05,decision,Adopt character n-gram features,,,,Word features were too sparse on the toy set
+r-001,2026-01-05,result,Word baseline,accuracy,higher,0.71,
+r-002,2026-01-05,result,Word baseline,macro_f1,higher,0.64,
+r-003,2026-01-05,result,Word baseline,runtime_s,lower,12.4,
+r-004,2026-01-12,result,Character 3-5 grams,accuracy,higher,0.76,
+r-005,2026-01-12,result,Character 3-5 grams,macro_f1,higher,0.69,
+r-006,2026-01-12,result,Character 3-5 grams,runtime_s,lower,31.8,
+d-2026-01-20,2026-01-20,decision,Keep a 60 second runtime budget,,,,Runs above 60 s are rejected by the toy CI job
+r-007,2026-01-26,result,Character 3-5 grams + length feature,accuracy,higher,0.75,
+r-008,2026-01-26,result,Character 3-5 grams + length feature,macro_f1,higher,0.7,
+r-009,2026-01-26,result,Character 3-5 grams + length feature,runtime_s,lower,33.1,
+r-010,2026-02-02,result,Small ensemble (3 models),accuracy,higher,0.79,
+r-011,2026-02-02,result,Small ensemble (3 models),macro_f1,higher,0.74,
+r-012,2026-02-02,result,Small ensemble (3 models),runtime_s,lower,71.6,
+d-2026-02-09,2026-02-09,decision,Drop the ensemble,,,,It misses the 60 s budget on the toy CI runner
+r-013,2026-02-16,result,Distilled single model,accuracy,higher,0.78,
+r-014,2026-02-16,result,Distilled single model,macro_f1,higher,0.73,
+r-015,2026-02-16,result,Distilled single model,runtime_s,lower,28.0,
+d-2026-02-23,2026-02-23,decision,Make the distilled model the candidate,,,,Best accuracy inside the runtime budget
+r-016,2026-03-02,result,Distilled + tuned threshold,accuracy,higher,0.78,
+r-017,2026-03-02,result,Distilled + tuned threshold,macro_f1,higher,0.75,
+r-018,2026-03-02,result,Distilled + tuned threshold,runtime_s,lower,28.4,
+`;
+
+function failure(errors) { return { ok: false, entries: [], errors }; }
+
+function lineOfIndex(text, index) {
+  let line = 1;
+  for (let k = 0; k < index; k += 1) if (text.charCodeAt(k) === 10) line += 1;
+  return line;
+}
+
+function isValidIsoDate(s) {
+  const m = DATE_RE.exec(s);
+  if (!m) return false;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (y < 1900 || y > 2999 || mo < 1 || mo > 12 || d < 1) return false;
+  const lastDay = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  return d <= lastDay;
+}
+
+// Strict CSV reader: quotes must wrap a whole field, "" is the only escape,
+// and every record is returned with the line it starts on.
+class HistoryError extends Error {
+  constructor(where, message) { super(message); this.where = where; }
+}
+
+function splitCsvRecords(text) {
+  const records = [];
+  let i = 0, line = 1;
+  const n = text.length;
+  while (i < n) {
+    const startLine = line;
+    const fields = [];
+    let recordDone = false;
+    while (!recordDone) {
+      let value = "";
+      if (text[i] === '"') {
+        i += 1;
+        let closed = false;
+        while (i < n) {
+          const c = text[i];
+          if (c === '"') {
+            if (text[i + 1] === '"') { value += '"'; i += 2; continue; }
+            closed = true; i += 1; break;
+          }
+          if (c === "\n") line += 1;
+          value += c; i += 1;
+        }
+        if (!closed) throw new HistoryError(`line ${startLine}`, "quoted field is never closed");
+        if (i < n && text[i] !== "," && text[i] !== "\n") {
+          throw new HistoryError(`line ${line}`, "text after a closing quote; quotes must wrap the whole field");
+        }
+      } else {
+        while (i < n && text[i] !== "," && text[i] !== "\n") {
+          if (text[i] === '"') throw new HistoryError(`line ${line}`, "quote character inside an unquoted field");
+          value += text[i]; i += 1;
+        }
+      }
+      fields.push(value);
+      if (i >= n) recordDone = true;
+      else if (text[i] === ",") i += 1;
+      else { i += 1; line += 1; recordDone = true; }
+    }
+    records.push({ line: startLine, fields });
+  }
+  return records;
+}
+
+// Checks one entry object. Input values are strings or null (CSV) or JSON values.
+function checkRecord(raw) {
+  const problems = [];
+  const add = (m) => problems.push(m);
+  const text = (key, { required = false, max, multiline = false }) => {
+    const v = raw[key];
+    if (v === null || v === undefined) { if (required) add(`${key} is required`); return null; }
+    if (typeof v !== "string") { add(`${key} must be text`); return null; }
+    const t = v.trim();
+    if (t === "") { if (required) add(`${key} is required`); return null; }
+    if (t.length > max) add(`${key} is longer than ${max} characters`);
+    if (multiline ? NOTE_CONTROL_RE.test(t) : CONTROL_RE.test(t)) add(`${key} contains a control character`);
+    return t;
+  };
+  const id = text("id", { required: true, max: 64 });
+  if (id !== null && !ID_RE.test(id)) add(`id "${id}" may use only letters, digits, dot, underscore and dash`);
+  const date = text("date", { required: true, max: 10 });
+  if (date !== null && !isValidIsoDate(date)) add(`date "${date}" is not a real date in YYYY-MM-DD form`);
+  const type = text("type", { required: true, max: 20 });
+  if (type !== null && !ENTRY_TYPES.includes(type)) add(`type "${type}" must be "decision" or "result"`);
+  const label = text("label", { required: true, max: HISTORY_LIMITS.maxLabel });
+  let metric = text("metric", { max: 64 });
+  let direction = text("direction", { max: 20 });
+  const note = text("note", { max: HISTORY_LIMITS.maxNote, multiline: true });
+  let value = null;
+  if (raw.value !== null && raw.value !== undefined) {
+    if (typeof raw.value !== "number" || !Number.isFinite(raw.value)) add("value must be a finite number");
+    else value = raw.value;
+  }
+  if (type === "decision") {
+    if (metric !== null) add('a decision must leave "metric" empty');
+    if (direction !== null) add('a decision must leave "direction" empty');
+    if (value !== null) add('a decision must leave "value" empty');
+  } else if (type === "result") {
+    if (metric === null) add('a result needs a "metric"');
+    else if (!METRIC_RE.test(metric)) add(`metric "${metric}" must start with a letter and use only letters, digits or underscore`);
+    if (direction === null || !DIRECTIONS.includes(direction)) add('a result needs "direction" set to "higher" or "lower"');
+    if (value === null && !problems.some((p) => p.startsWith("value"))) add("a result needs a numeric value");
+  }
+  const entry = {
+    id, date, type, label,
+    metric: type === "result" ? metric : null,
+    direction: type === "result" ? direction : null,
+    value: type === "result" ? value : null,
+    note,
+  };
+  return { entry, problems };
+}
+
+function validateRecords(items, errors) {
+  const entries = [];
+  const seenIds = new Map();
+  const metricDirection = new Map();
+  for (const { where, raw } of items) {
+    const { entry, problems } = checkRecord(raw);
+    for (const message of problems) errors.push({ where, message });
+    if (problems.length) continue;
+    if (seenIds.has(entry.id)) {
+      errors.push({ where, message: `duplicate id "${entry.id}" (first used at ${seenIds.get(entry.id)})` });
+      continue;
+    }
+    if (entry.type === "result") {
+      const known = metricDirection.get(entry.metric);
+      if (known && known.direction !== entry.direction) {
+        errors.push({ where, message: `metric "${entry.metric}" is "${entry.direction}" here but "${known.direction}" at ${known.where}; one metric needs one direction` });
+        continue;
+      }
+      if (!known) metricDirection.set(entry.metric, { direction: entry.direction, where });
+    }
+    seenIds.set(entry.id, where);
+    entries.push(entry);
+  }
+  return entries;
+}
+
+function parseCsvHistory(rawText) {
+  const text0 = rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : rawText;
+  const stray = /\r(?!\n)/.exec(text0);
+  if (stray) return failure([{ where: `line ${lineOfIndex(text0, stray.index)}`, message: "stray carriage return; use LF or CRLF line endings" }]);
+  const text = text0.replace(/\r\n/g, "\n");
+  let records;
+  try {
+    records = splitCsvRecords(text);
+  } catch (e) {
+    if (e instanceof HistoryError) return failure([{ where: e.where, message: e.message }]);
+    throw e;
+  }
+  if (records.length === 0) return failure([{ where: "file", message: "file is empty" }]);
+  const header = records[0].fields.map((s) => s.trim());
+  const errors = [];
+  const seen = new Set();
+  for (const name of header) {
+    if (seen.has(name)) errors.push({ where: "header", message: `column "${name}" appears twice` });
+    seen.add(name);
+    if (!CSV_COLUMNS.includes(name)) errors.push({ where: "header", message: `unknown column "${name}"` });
+  }
+  for (const name of CSV_COLUMNS) {
+    if (!seen.has(name)) errors.push({ where: "header", message: `missing column "${name}"` });
+  }
+  if (errors.length) return failure(errors);
+  if (records.length === 1) return failure([{ where: "file", message: "no data rows after the header" }]);
+  if (records.length - 1 > HISTORY_LIMITS.maxRows) {
+    return failure([{ where: "file", message: `more than ${HISTORY_LIMITS.maxRows} rows` }]);
+  }
+
+  const items = [];
+  for (let r = 1; r < records.length; r += 1) {
+    const { line, fields } = records[r];
+    const where = `line ${line}`;
+    if (fields.length === 1 && fields[0] === "") { errors.push({ where, message: "blank line" }); continue; }
+    if (fields.length !== header.length) {
+      errors.push({ where, message: `expected ${header.length} fields, found ${fields.length}` });
+      continue;
+    }
+    const raw = {};
+    header.forEach((name, k) => { raw[name] = fields[k]; });
+    const v = raw.value.trim();
+    if (v === "") raw.value = null;
+    else if (!DECIMAL_RE.test(v)) {
+      errors.push({ where, message: `value "${v}" is not a plain decimal number (no commas, NaN or Infinity)` });
+      continue;
+    } else raw.value = Number(v);
+    items.push({ where, raw });
+  }
+  const entries = validateRecords(items, errors);
+  if (errors.length) return failure(errors);
+  return { ok: true, entries, format: "csv", errors: [] };
+}
+
+// Finds a repeated key inside any object. JSON.parse would silently keep the last one.
+function findDuplicateJsonKey(text) {
+  const stack = [];
+  let i = 0;
+  const n = text.length;
+  while (i < n) {
+    const c = text[i];
+    if (c === '"') {
+      let j = i + 1;
+      while (j < n && text[j] !== '"') { if (text[j] === "\\") j += 1; j += 1; }
+      const raw = text.slice(i, j + 1);
+      const top = stack[stack.length - 1];
+      if (top && top.type === "obj" && top.expectKey) {
+        let key = raw;
+        try { key = JSON.parse(raw); } catch (e) { /* keep raw text as the key */ }
+        if (top.keys.has(key)) return { key, index: i };
+        top.keys.add(key);
+        top.expectKey = false;
+      }
+      i = j + 1;
+      continue;
+    }
+    if (c === "{") stack.push({ type: "obj", keys: new Set(), expectKey: true });
+    else if (c === "[") stack.push({ type: "arr" });
+    else if (c === "}" || c === "]") stack.pop();
+    else if (c === ",") { const top = stack[stack.length - 1]; if (top && top.type === "obj") top.expectKey = true; }
+    else if (c === ":") { const top = stack[stack.length - 1]; if (top && top.type === "obj") top.expectKey = false; }
+    i += 1;
+  }
+  return null;
+}
+
+function parseJsonHistory(text) {
+  const dup = findDuplicateJsonKey(text);
+  if (dup) return failure([{ where: `line ${lineOfIndex(text, dup.index)}`, message: `duplicate key ${JSON.stringify(dup.key)}; keys must be unique` }]);
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch (e) {
+    return failure([{ where: "file", message: `not valid JSON (${e.message})` }]);
+  }
+  let list;
+  if (Array.isArray(doc)) list = doc;
+  else if (doc && typeof doc === "object" && Object.keys(doc).length === 1 && Array.isArray(doc.entries)) list = doc.entries;
+  else return failure([{ where: "file", message: 'top level must be an array of entries, or an object whose only key is "entries"' }]);
+  if (list.length === 0) return failure([{ where: "file", message: "no entries" }]);
+  if (list.length > HISTORY_LIMITS.maxRows) return failure([{ where: "file", message: `more than ${HISTORY_LIMITS.maxRows} entries` }]);
+
+  const errors = [];
+  const items = [];
+  list.forEach((obj, k) => {
+    const where = `entry ${k + 1}`;
+    if (obj === null || typeof obj !== "object" || Array.isArray(obj)) {
+      errors.push({ where, message: "entry must be an object" });
+      return;
+    }
+    let unknown = false;
+    for (const key of Object.keys(obj)) {
+      if (!CSV_COLUMNS.includes(key)) { errors.push({ where, message: `unknown field "${key}"` }); unknown = true; }
+    }
+    if (unknown) return;
+    const raw = {};
+    for (const col of CSV_COLUMNS) raw[col] = obj[col] === undefined ? null : obj[col];
+    items.push({ where, raw });
+  });
+  const entries = validateRecords(items, errors);
+  if (errors.length) return failure(errors);
+  return { ok: true, entries, format: "json", errors: [] };
+}
+
+// Entry point used by the page. Picks the parser from the file name, never from content.
+function parseHistory(fileName, text) {
+  if (typeof text !== "string") return failure([{ where: "file", message: "file could not be read as text" }]);
+  if (text.length > HISTORY_LIMITS.maxBytes) return failure([{ where: "file", message: "file is larger than 5 MB" }]);
+  const lower = String(fileName || "").toLowerCase();
+  if (lower.endsWith(".csv")) return parseCsvHistory(text);
+  if (lower.endsWith(".json")) return parseJsonHistory(text);
+  return failure([{ where: "file name", message: "only .csv and .json files are accepted" }]);
+}
+
+function compareEntries(a, b) {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  if (a.type !== b.type) return a.type === "decision" ? -1 : 1;
+  if (a.id !== b.id) return a.id < b.id ? -1 : 1;
+  return 0;
+}
+
+// Adds, for every result, whether it strictly beat every earlier result of the same metric.
+// Computed on the full history, so filters never change these flags.
+function annotateEntries(entries) {
+  const sorted = [...entries].sort(compareEntries);
+  const bestByMetric = new Map();
+  return sorted.map((e) => {
+    if (e.type !== "result") return { ...e };
+    let best = bestByMetric.get(e.metric) || null;
+    const improves = best === null || (e.direction === "higher" ? e.value > best.value : e.value < best.value);
+    if (improves) { best = e; bestByMetric.set(e.metric, best); }
+    return {
+      ...e,
+      isNewBest: improves,
+      bestSoFar: best.value,
+      bestId: best.id,
+      bestLabel: best.label,
+      bestDate: best.date,
+    };
+  });
+}
+
+function filterEntries(annotated, f = {}) {
+  const type = f.type || "all";
+  const metric = f.metric || "all";
+  const from = f.from || "";
+  const to = f.to || "";
+  const q = String(f.search || "").trim().toLowerCase();
+  return annotated.filter((e) => {
+    if (type !== "all" && e.type !== type) return false;
+    if (metric !== "all" && (e.type !== "result" || e.metric !== metric)) return false;
+    if (from && e.date < from) return false;
+    if (to && e.date > to) return false;
+    if (f.onlyNewBest && (e.type !== "result" || !e.isNewBest)) return false;
+    if (q) {
+      const hay = [e.label, e.note || "", e.metric || ""].join("\n").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function metricNames(entries) {
+  return [...new Set(entries.filter((e) => e.type === "result").map((e) => e.metric))].sort();
+}
+
+// One row per metric: direction, number of results, date span and the best result overall.
+function metricSummaries(annotated) {
+  const out = new Map();
+  for (const e of annotated) {
+    if (e.type !== "result") continue;
+    if (!out.has(e.metric)) out.set(e.metric, { metric: e.metric, direction: e.direction, count: 0, first: e.date, last: e.date, best: null });
+    const s = out.get(e.metric);
+    s.count += 1;
+    s.last = e.date;
+    s.best = { id: e.bestId, label: e.bestLabel, value: e.bestSoFar, date: e.bestDate };
+  }
+  return [...out.values()].sort((a, b) => (a.metric < b.metric ? -1 : 1));
+}
+
+function dateRange(entries) {
+  if (!entries.length) return null;
+  const dates = entries.map((e) => e.date).sort();
+  return { first: dates[0], last: dates[dates.length - 1] };
+}
+
+function mdText(s) {
+  return String(s).replace(/\s+/g, " ").trim().replace(/[|<>\\]/g, (m) => "\\" + m);
+}
+
+function mdCell(s) {
+  return mdText(s);
+}
+
+function describeFilters(f = {}) {
+  const parts = [];
+  if (f.type && f.type !== "all") parts.push(`type = ${f.type}`);
+  if (f.metric && f.metric !== "all") parts.push(`metric = ${f.metric}`);
+  if (f.from) parts.push(`from ${f.from}`);
+  if (f.to) parts.push(`to ${f.to}`);
+  if (f.search && String(f.search).trim()) parts.push(`search = "${String(f.search).trim()}"`);
+  if (f.onlyNewBest) parts.push("only new bests");
+  return parts.length ? parts.join("; ") : "none";
+}
+
+function buildRecap(allEntries, filters = {}, meta = {}) {
+  const annotated = annotateEntries(allEntries);
+  const visible = filterEntries(annotated, filters);
+  const lines = [];
+  lines.push(`# ${mdText(meta.title || "Experiment history recap")}`, "");
+  lines.push(`Source file: ${mdText(meta.source || "not recorded")}`);
+  lines.push(`Showing ${visible.length} of ${annotated.length} entries.`);
+  lines.push(`Filters: ${mdText(describeFilters(filters))}`, "");
+
+  const decisions = visible.filter((e) => e.type === "decision");
+  lines.push("## Decisions", "");
+  if (!decisions.length) lines.push("None in this view.", "");
+  for (const d of decisions) {
+    lines.push(`- ${d.date}: ${mdText(d.label)}${d.note ? ` (${mdText(d.note)})` : ""}`);
+  }
+  if (decisions.length) lines.push("");
+
+  const metrics = metricNames(visible);
+  lines.push("## Results by metric", "");
+  if (!metrics.length) lines.push("None in this view.", "");
+  const summaries = new Map(metricSummaries(annotated).map((s) => [s.metric, s]));
+  for (const metric of metrics) {
+    const rows = visible.filter((e) => e.type === "result" && e.metric === metric);
+    const direction = rows[0].direction;
+    lines.push(`### ${mdText(metric)} (${direction} is better)`, "");
+    lines.push("| Date | Label | Value | Best so far | New best | Note |");
+    lines.push("|---|---|---|---|---|---|");
+    for (const r of rows) {
+      lines.push(`| ${r.date} | ${mdCell(r.label)} | ${r.value} | ${r.bestSoFar} | ${r.isNewBest ? "yes" : ""} | ${mdCell(r.note || "")} |`);
+    }
+    const s = summaries.get(metric);
+    if (s && s.best) {
+      lines.push("", `Best in full history: ${s.best.value} (${mdText(s.best.label)}, ${s.best.date}).`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n") + "\n";
+}
+
+// END LOGIC
+</script>
+
+<script>
+// BEGIN UI
+(function () {
+  "use strict";
+
+  const state = {
+    entries: null,
+    source: "",
+    filters: { type: "all", metric: "all", from: "", to: "", search: "", onlyNewBest: false },
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  // Builds DOM nodes. Strings become text nodes, so file content is never parsed as HTML.
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = String(v);
+        else node.setAttribute(k, v === true ? "" : String(v));
+      }
+    }
+    for (const c of children.flat()) {
+      if (c === null || c === undefined || c === false) continue;
+      node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return node;
+  }
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, ...children) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+    for (const c of children.flat()) {
+      if (c === null || c === undefined) continue;
+      node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return node;
+  }
+
+  function setStatus(message) { $("status").textContent = message || ""; }
+
+  function showErrors(sourceName, errors) {
+    const box = $("errors");
+    box.replaceChildren();
+    const shown = errors.slice(0, HISTORY_LIMITS.maxShownErrors);
+    box.append(el("h3", { text: `Rejected ${sourceName || "file"}: ${errors.length} problem${errors.length === 1 ? "" : "s"}. Nothing was imported.` }));
+    const list = el("ul");
+    for (const err of shown) list.append(el("li", { text: `${err.where}: ${err.message}` }));
+    box.append(list);
+    if (errors.length > shown.length) box.append(el("p", { text: `and ${errors.length - shown.length} more` }));
+    box.hidden = false;
+  }
+
+  function clearErrors() { $("errors").replaceChildren(); $("errors").hidden = true; }
+
+  function populateMetricSelect(metrics) {
+    const select = $("f-metric");
+    select.replaceChildren(el("option", { value: "all", text: "All metrics" }));
+    for (const m of metrics) select.append(el("option", { value: m, text: m }));
+    select.value = "all";
+  }
+
+  function loadText(name, text) {
+    const result = parseHistory(name, text);
+    if (!result.ok) {
+      showErrors(name, result.errors);
+      setStatus("The previous view, if any, is unchanged.");
+      return;
+    }
+    clearErrors();
+    state.entries = result.entries;
+    state.source = name;
+    state.filters = { type: "all", metric: "all", from: "", to: "", search: "", onlyNewBest: false };
+    $("f-type").value = "all";
+    $("f-from").value = "";
+    $("f-to").value = "";
+    $("f-search").value = "";
+    $("f-best").checked = false;
+    populateMetricSelect(metricNames(result.entries));
+    $("workspace").hidden = false;
+    setStatus(`Loaded ${result.entries.length} entries from ${name}.`);
+    render();
+  }
+
+  async function onFile(file) {
+    if (!file) return;
+    if (file.size > HISTORY_LIMITS.maxBytes) {
+      showErrors(file.name, [{ where: "file", message: "file is larger than 5 MB" }]);
+      return;
+    }
+    let text;
+    try {
+      text = await file.text();
+    } catch (e) {
+      showErrors(file.name, [{ where: "file", message: "the browser could not read this file" }]);
+      return;
+    }
+    loadText(file.name, text);
+  }
+
+  function readFilters() {
+    state.filters = {
+      type: $("f-type").value,
+      metric: $("f-metric").value,
+      from: $("f-from").value,
+      to: $("f-to").value,
+      search: $("f-search").value,
+      onlyNewBest: $("f-best").checked,
+    };
+  }
+
+  function renderSummary(annotated) {
+    const dl = $("summary");
+    dl.replaceChildren();
+    const decisions = annotated.filter((e) => e.type === "decision").length;
+    const results = annotated.length - decisions;
+    const range = dateRange(annotated);
+    const metrics = metricNames(annotated).length;
+    const items = [
+      ["Entries", annotated.length],
+      ["Decisions", decisions],
+      ["Results", results],
+      ["Metrics", metrics],
+      ["Date span", range ? `${range.first} to ${range.last}` : "none"],
+    ];
+    for (const [k, v] of items) dl.append(el("div", null, el("dt", { text: k }), el("dd", { text: v })));
+    $("source-line").textContent = `Source: ${state.source}`;
+  }
+
+  function renderTimeline(visible) {
+    const ol = $("timeline");
+    ol.replaceChildren();
+    if (!visible.length) { ol.append(el("li", { class: "empty", text: "No entries match these filters." })); return; }
+    for (const e of visible) {
+      const body = [];
+      if (e.type === "decision") {
+        body.push(el("span", { class: "tag decision", text: "Decision" }));
+        body.push(el("strong", { text: e.label }));
+      } else {
+        body.push(el("span", { class: "tag", text: "Result" }));
+        body.push(el("strong", { text: `${e.label}: ${e.metric} = ${e.value}` }));
+        if (e.isNewBest) body.push(el("span", { class: "tag best", text: "new best" }));
+      }
+      if (e.note) body.push(el("p", { class: "note", text: e.note }));
+      ol.append(el("li", null, el("time", { datetime: e.date, text: e.date }), el("div", null, ...body)));
+    }
+  }
+
+  function renderChart(series, decisions) {
+    const W = 640, H = 220, padL = 52, padR = 16, padT = 14, padB = 34;
+    const dayOf = (d) => Date.parse(`${d}T00:00:00Z`) / 86400000;
+    const d0 = dayOf(series[0].date), d1 = dayOf(series[series.length - 1].date);
+    const values = series.map((p) => p.value);
+    const vmin = Math.min(...values), vmax = Math.max(...values);
+    const x = (d) => (d1 === d0 ? (padL + W - padR) / 2 : padL + ((dayOf(d) - d0) / (d1 - d0)) * (W - padL - padR));
+    const y = (v) => (vmax === vmin ? (padT + H - padB) / 2 : padT + (1 - (v - vmin) / (vmax - vmin)) * (H - padT - padB));
+
+    const root = svg("svg", {
+      class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img",
+      "aria-label": `Chart of ${series[0].metric} over time, ${series.length} results`,
+    });
+    root.append(svg("line", { class: "axis", x1: padL, y1: padT, x2: padL, y2: H - padB }));
+    root.append(svg("line", { class: "axis", x1: padL, y1: H - padB, x2: W - padR, y2: H - padB }));
+    root.append(svg("text", { x: 4, y: padT + 10 }, String(vmax)));
+    root.append(svg("text", { x: 4, y: H - padB }, String(vmin)));
+    root.append(svg("text", { x: padL, y: H - 10 }, series[0].date));
+    root.append(svg("text", { x: W - padR, y: H - 10, "text-anchor": "end" }, series[series.length - 1].date));
+
+    for (const dec of decisions) {
+      const dx = x(dec.date);
+      const line = svg("line", { class: "dec", x1: dx, y1: padT, x2: dx, y2: H - padB });
+      line.append(svg("title", {}, `${dec.date} decision: ${dec.label}`));
+      root.append(line);
+    }
+    const points = series.map((p) => [x(p.date), y(p.value)]);
+    root.append(svg("polyline", { class: "line", points: points.map((pt) => pt.join(",")).join(" ") }));
+    series.forEach((p, k) => {
+      const c = svg("circle", {
+        class: p.isNewBest ? "pt best" : "pt", cx: points[k][0], cy: points[k][1], r: 5,
+      });
+      c.append(svg("title", {}, `${p.date} ${p.label}: ${p.value}${p.isNewBest ? " (new best)" : ""}`));
+      root.append(c);
+    });
+    return root;
+  }
+
+  function renderMetrics(visible, annotated) {
+    const host = $("metrics");
+    host.replaceChildren();
+    const metrics = metricNames(visible);
+    if (!metrics.length) { host.append(el("p", { class: "empty", text: "No results match these filters." })); return; }
+    const summaries = new Map(metricSummaries(annotated).map((s) => [s.metric, s]));
+    const decisions = annotated.filter((e) => e.type === "decision");
+
+    for (const metric of metrics) {
+      const rows = visible.filter((e) => e.type === "result" && e.metric === metric);
+      const direction = rows[0].direction;
+      const s = summaries.get(metric);
+      const block = el("div", { class: "metric-block" });
+      block.append(el("h3", { text: metric }));
+      block.append(el("p", { class: "note", text: `${direction} is better. Full history: ${s.count} results from ${s.first} to ${s.last}. Best: ${s.best.value} (${s.best.label}, ${s.best.date}).` }));
+      const span = rows.length ? [rows[0].date, rows[rows.length - 1].date] : null;
+      const inRange = decisions.filter((d) => span && d.date >= span[0] && d.date <= span[1]);
+      block.append(renderChart(rows, inRange));
+
+      const tbody = el("tbody");
+      for (const r of rows) {
+        tbody.append(el("tr", null,
+          el("td", { class: "num", text: r.date }),
+          el("td", { text: r.label }),
+          el("td", { class: "num", text: r.value }),
+          el("td", { class: "num", text: r.bestSoFar }),
+          el("td", null, r.isNewBest ? el("span", { class: "tag best", text: "new best" }) : ""),
+          el("td", { class: "muted", text: r.note || "" }),
+        ));
+      }
+      const table = el("table", null,
+        el("thead", null, el("tr", null,
+          el("th", { scope: "col", text: "Date" }),
+          el("th", { scope: "col", text: "Label" }),
+          el("th", { scope: "col", text: "Value" }),
+          el("th", { scope: "col", text: "Best so far" }),
+          el("th", { scope: "col", text: "New best" }),
+          el("th", { scope: "col", text: "Note" }),
+        )),
+        tbody,
+      );
+      block.append(el("div", { class: "table-wrap" }, table));
+      host.append(block);
+    }
+  }
+
+  function updateFilterNote(visible, annotated) {
+    const range = state.filters.from && state.filters.to && state.filters.from > state.filters.to;
+    $("filter-note").textContent = range
+      ? "The From date is after the To date, so nothing can match."
+      : `Showing ${visible.length} of ${annotated.length} entries. Filters: ${describeFilters(state.filters)}.`;
+  }
+
+  function render() {
+    if (!state.entries) return;
+    readFilters();
+    const annotated = annotateEntries(state.entries);
+    renderSummary(annotated);
+    const visible = filterEntries(annotated, state.filters);
+    updateFilterNote(visible, annotated);
+    renderTimeline(visible);
+    renderMetrics(visible, annotated);
+  }
+
+  function exportRecap() {
+    if (!state.entries) return;
+    readFilters();
+    const text = buildRecap(state.entries, state.filters, { source: state.source, title: "Experiment history recap" });
+    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = el("a", { href: url, download: "experiment-recap.md" });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("Recap downloaded as experiment-recap.md.");
+  }
+
+  // Wiring
+  $("file").addEventListener("change", (ev) => { onFile(ev.target.files[0]); ev.target.value = ""; });
+  $("example").addEventListener("click", () => loadText("fictional_history.csv", EXAMPLE_CSV));
+
+  const drop = $("drop");
+  drop.addEventListener("dragover", (ev) => { ev.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    drop.classList.remove("over");
+    onFile(ev.dataTransfer.files[0]);
+  });
+  drop.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); $("file").click(); } });
+
+  for (const id of ["f-type", "f-metric", "f-from", "f-to", "f-search", "f-best"]) {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  }
+  $("f-clear").addEventListener("click", () => {
+    $("f-type").value = "all";
+    $("f-metric").value = "all";
+    $("f-from").value = "";
+    $("f-to").value = "";
+    $("f-search").value = "";
+    $("f-best").checked = false;
+    render();
+  });
+  $("export").addEventListener("click", exportRecap);
+})();
+// END UI
+</script>
+</body>
+</html>
