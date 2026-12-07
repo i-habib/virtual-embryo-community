@@ -6,8 +6,8 @@ environment files. For each one this tool reports ok, missing, empty, not_a_file
 outside_bundle, unreadable or hash_mismatch, then writes a JSON and/or Markdown receipt.
 
 Stdlib only. It never runs anything from the bundle, never extracts archives, never
-opens a network connection, and never reads or displays file contents (declared
-files are only stat-ed, and hashed when the manifest pins a sha256).
+opens a network connection, and never reads or displays file contents. Declared
+files are stat-ed and hashed (sha256 recorded in the receipt); nothing is displayed.
 
 Exit codes: 0 = every declared item is present and valid, 1 = at least one failed,
 2 = the check could not run (bad arguments, missing folder, invalid manifest).
@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TOOL_NAME = "release-smoke-check"
-TOOL_VERSION = "0.1.0"
+TOOL_VERSION = "0.2.0"
 SCHEMA_VERSION = 1
 DEFAULT_MANIFEST_NAME = "release_manifest.json"
 KINDS = ("readme", "fixture", "license", "expected_output", "environment")
@@ -151,13 +151,77 @@ def check_entry(root: Path, entry: Entry) -> dict:
         record["size_bytes"] = size
         if size == 0:
             return done("empty", "zero-byte file")
-        if entry.sha256 is not None:
-            record["sha256"] = _sha256_file(candidate)
-            if record["sha256"] != entry.sha256:
-                return done("hash_mismatch", "sha256 differs from the manifest")
+        # Every readable declared file is hashed, pinned or not, so the receipt
+        # can later show a receiver whether the bytes are the ones the author checked.
+        record["sha256"] = _sha256_file(candidate)
     except OSError as exc:
         return done("unreadable", f"cannot read ({exc.strerror or exc.__class__.__name__})")
+    if entry.sha256 is not None and record["sha256"] != entry.sha256:
+        return done("hash_mismatch", "sha256 differs from the manifest")
     return done("ok")
+
+
+def compare_with_author(author: object, receipt: dict, author_name: str) -> dict:
+    """Compare this run with the author's JSON receipt.
+
+    Raises UsageError when the author's file is not a receipt this tool wrote.
+    A difference is any change in the manifest hash, the verdict, the set of
+    declared paths, a status or kind, a size, or a sha256 the author recorded.
+    Receipts written by 0.1.0 hashed only pinned files, so for the other entries
+    only status and size are compared; the result counts those entries.
+    """
+    if not isinstance(author, dict) or author.get("tool") != TOOL_NAME \
+            or author.get("schema_version") != SCHEMA_VERSION:
+        raise UsageError(f"{author_name} is not a {TOOL_NAME} schema {SCHEMA_VERSION} JSON receipt")
+    author_entries = author.get("entries")
+    if not isinstance(author_entries, list) or not isinstance(author.get("manifest_sha256"), str):
+        raise UsageError(f"{author_name} has no 'entries' list or 'manifest_sha256'")
+
+    by_path: dict[str, dict] = {}
+    for item in author_entries:
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str):
+            raise UsageError(f"{author_name} has an entry without a 'path'")
+        by_path[item["path"]] = item
+
+    diffs: list[dict] = []
+
+    def diff(item: str, author_value: object, receiver_value: object) -> None:
+        diffs.append({"item": item, "author": author_value, "receiver": receiver_value})
+
+    if author.get("manifest_sha256") != receipt["manifest_sha256"]:
+        diff("manifest_sha256", author.get("manifest_sha256"), receipt["manifest_sha256"])
+    if author.get("verdict") != receipt["verdict"]:
+        diff("verdict", author.get("verdict"), receipt["verdict"])
+
+    hashed = 0
+    unhashed = 0
+    for rec in receipt["entries"]:
+        prior = by_path.pop(rec["path"], None)
+        if prior is None:
+            diff(f"entry {rec['path']}", "not declared", "declared")
+            continue
+        for field in ("kind", "status"):
+            if prior.get(field) != rec[field]:
+                diff(f"{field} {rec['path']}", prior.get(field), rec[field])
+        if prior.get("size_bytes") is not None and rec["size_bytes"] is not None \
+                and prior["size_bytes"] != rec["size_bytes"]:
+            diff(f"size_bytes {rec['path']}", prior["size_bytes"], rec["size_bytes"])
+        if prior.get("sha256") is None:
+            unhashed += 1
+        else:
+            hashed += 1
+            if prior["sha256"] != rec["sha256"]:
+                diff(f"sha256 {rec['path']}", prior["sha256"], rec["sha256"])
+    for path in by_path:
+        diff(f"entry {path}", "declared", "not declared")
+
+    return {
+        "author_receipt_file_name": Path(author_name).name,
+        "matches": not diffs,
+        "differences": diffs,
+        "entries_hash_compared": hashed,
+        "entries_without_author_hash": unhashed,
+    }
 
 
 def build_receipt(label: str, root: Path, manifest_path: Path, manifest_sha256: str,
@@ -223,6 +287,24 @@ def render_markdown(receipt: dict) -> str:
         lines.append(f"| {rec['status']} | {rec['kind']} | `{_md_cell(rec['path'])}` | {_md_cell(rec['detail'])} |")
     lines += [
         "",
+    ]
+    comp = receipt.get("comparison")
+    if comp is not None:
+        if comp["matches"]:
+            result = "matches the author's receipt"
+        else:
+            result = f"{len(comp['differences'])} difference(s) from the author's receipt"
+        lines += [
+            "## Comparison with author receipt",
+            "",
+            f"- Author receipt: `{_md_cell(comp['author_receipt_file_name'])}`: {result}",
+            f"- Entries compared by sha256: {comp['entries_hash_compared']} · "
+            f"without an author hash (size and status only): {comp['entries_without_author_hash']}",
+        ]
+        for d in comp["differences"]:
+            lines.append(f"- {_md_cell(d['item'])}: author {_md_cell(d['author'])}, receiver {_md_cell(d['receiver'])}")
+        lines.append("")
+    lines += [
         f"Generated by {receipt['tool']} {receipt['tool_version']}. Exit 0 means PASS, 1 means FAIL.",
         "",
     ]
@@ -256,6 +338,14 @@ def run(args: argparse.Namespace) -> int:
     results = [check_entry(root, entry) for entry in entries]
     receipt = build_receipt(label, root, manifest_path, manifest_sha256, results)
 
+    if args.compare_with:
+        compare_path = Path(args.compare_with)
+        try:
+            author = json.loads(compare_path.read_bytes().decode("utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise UsageError(f"author receipt is not readable UTF-8 JSON: {exc}") from exc
+        receipt["comparison"] = compare_with_author(author, receipt, str(compare_path))
+
     try:
         if args.json:
             Path(args.json).parent.mkdir(parents=True, exist_ok=True)
@@ -272,7 +362,18 @@ def run(args: argparse.Namespace) -> int:
     for rec in results:
         if rec["status"] != "ok":
             print(f"  FAIL  {rec['status']:<14} [{rec['kind']}] {rec['path']}: {rec['detail']}")
-    return EXIT_PASS if receipt["verdict"] == "PASS" else EXIT_FAIL
+    comp = receipt.get("comparison")
+    if comp is not None:
+        if comp["matches"]:
+            print(f"  MATCH author receipt {comp['author_receipt_file_name']} "
+                  f"({comp['entries_hash_compared']} entries hash-compared, "
+                  f"{comp['entries_without_author_hash']} without an author hash)")
+        else:
+            print(f"  MISMATCH against author receipt {comp['author_receipt_file_name']}:")
+            for d in comp["differences"]:
+                print(f"    {d['item']}: author {d['author']!r}, receiver {d['receiver']!r}")
+    passed = receipt["verdict"] == "PASS" and (comp is None or comp["matches"])
+    return EXIT_PASS if passed else EXIT_FAIL
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -285,6 +386,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--manifest", help=f"manifest JSON (default: BUNDLE/{DEFAULT_MANIFEST_NAME})")
     parser.add_argument("--json", metavar="PATH", help="write the JSON receipt here (outside the bundle)")
     parser.add_argument("--md", metavar="PATH", help="write the Markdown receipt here (outside the bundle)")
+    parser.add_argument("--compare-with", metavar="RECEIPT",
+                        help="the author's JSON receipt; exit 1 unless this folder matches it")
     parser.add_argument("--version", action="version", version=f"{TOOL_NAME} {TOOL_VERSION}")
     return parser
 
