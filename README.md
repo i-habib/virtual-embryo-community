@@ -26,6 +26,12 @@ Try the [offline walkthrough](portable-demo-workshop/) for shell commands that n
 - [history-rescore](history-rescore/): rescore your saved submissions against released validation answers, compare with the board, and see which local signals tracked it.
 - [metric-lens](metric-lens/): turns a `veckit` metric vector into weighted score contributions and shows how many points each metric could still add.
 
+## After the contest
+
+- [VEC Wrapped](vec-wrapped/): a team-by-team recap of the public leaderboard archive, with dated highlights and a copyable recap.
+- [Post-contest citations](post-contest-citations/): cite the exact archive capture used in a retrospective.
+- [Maintainer handoff pack](post-contest-handoff/): record ownership, what was reproduced, and open questions.
+
 ## Reproducing published results
 
 - [Result Diff](result-diff/): compare a saved JSON result with an independent rerun, with explicit numerical tolerances and a list of changed fields.
