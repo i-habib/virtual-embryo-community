@@ -88,6 +88,8 @@ Add `--json` for machine-readable output, including `task_grades` and per-task `
 trace-explorer compare examples/reference.jsonl examples/incomplete.jsonl -o comparison.html
 ```
 
+[Protecting input traces](PROTECT_INPUTS.md) shows how the command handles an output path that points to one of its inputs.
+
 ## Demo
 
 For a 10-second check with the expected output written out, see [examples/EXPECTED_OUTPUT.md](examples/EXPECTED_OUTPUT.md).

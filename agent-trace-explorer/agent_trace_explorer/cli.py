@@ -27,6 +27,12 @@ def main(argv=None) -> None:
     summary_cmd.add_argument("--format", default="auto", choices=["auto", "vec-bench", "claude", "generic"])
     summary_cmd.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.cmd in {"build", "compare"} and args.output.exists():
+        inputs = [args.trace] if args.cmd == "build" else [args.a, args.b]
+        for trace_path in map(Path, inputs):
+            if trace_path.exists() and args.output.samefile(trace_path):
+                parser.error(f"the output points to an input trace: {trace_path}")
+
     if args.cmd == "build":
         trace = load_trace(args.trace, args.format)
         render_trace(trace, args.output)

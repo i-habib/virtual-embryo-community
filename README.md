@@ -12,6 +12,12 @@ Independent tools, experiments and guides for the [Virtual Embryo Challenge](htt
 | Validation-to-test transfer | [Quick look](val-to-test/#quick-look-at-the-saved-results) and [saved report](val-to-test/report.html) | Compare candidate ranks across the paired proxy boards. |
 | Agent Trace Explorer | [Build the demo reports](agent-trace-explorer/#demo) | Compare a complete run with one that has a failed task and missing output. |
 
+Try the [offline walkthrough](portable-demo-workshop/) for shell commands that need only Python, or read the [accessible result tables](accessible-demo-results/) for text versions of the saved grids and trace summaries.
+
+## Checking the public archive
+
+- [Leaderboard snapshot coverage](snapshot-coverage/): see which leaderboard boards were actually captured on the same dates.
+
 ## Getting started
 
 - [ml-guide](ml-guide/): what the data and prediction targets mean, for people who know ML but not single-cell biology. Includes a Colab data tour.
