@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//VEC Community//NeurIPS Session Guide//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:neurips-2026-competition-137680@virtualembryo.ai
+DTSTAMP:20261207T000000Z
+DTSTART:20261212T180000Z
+DTEND:20261212T201500Z
+SUMMARY:Virtual Embryo Challenge at NeurIPS 2026
+LOCATION:Room C210\, Georgia World Congress Center\, Atlanta
+URL:https://neurips.cc/virtual/2026/competition/137680
+DESCRIPTION:Recheck the official NeurIPS event page before joining.
+END:VEVENT
+END:VCALENDAR
