@@ -32,6 +32,12 @@ def convert(stream):
             date.fromisoformat(submitted)
             if not re.fullmatch(r"T[1-3]:[A-Za-z0-9_]+(?::[A-Za-z0-9_]+)*", board):
                 raise ValueError("enter the verified board key")
+            metric = board.replace("_", "_u").replace(":", "_c")
+            if len(metric) > 64 or len(filename.encode("utf-16-le")) > 400:
+                raise ValueError("board key or file label exceeds VEC Progress limits")
+            note = f"Board {board}. History Rescore export line {line}. Task {task}."
+            if len(note.encode("utf-16-le")) > 2000 or len(rows) >= 10000:
+                raise ValueError("export exceeds VEC Progress limits")
             if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", score):
                 raise ValueError("expected a decimal score from 0 to 100")
             if not 0 <= Decimal(score) <= 100:
@@ -39,14 +45,17 @@ def convert(stream):
         except (ValueError, InvalidOperation) as exc:
             raise ValueError(f"source line {line}: {exc}") from exc
         rows.append([f"submission-{len(rows) + 1}", submitted, "result", filename,
-                     board, "higher", score, f"History Rescore export line {line}. Task {task}."])
+                     metric, "higher", score, note])
     if not rows:
         raise ValueError("export contains no scored rows")
     result = io.StringIO(newline="")
     writer = csv.writer(result, lineterminator="\n")
     writer.writerow(OUTPUT)
     writer.writerows(rows)
-    return result.getvalue(), len(rows)
+    data = result.getvalue()
+    if len(data.encode("utf-8")) > 5 * 1024 * 1024:
+        raise ValueError("output exceeds the VEC Progress size limit")
+    return data, len(rows)
 
 
 def main():
