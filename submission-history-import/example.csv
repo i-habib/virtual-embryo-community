@@ -1,0 +1,4 @@
+submitted,task,file,board,board_score
+2026-10-22,T1,toy-baseline.h5ad,T1:val,50
+2026-10-25,T1,toy-revised.h5ad,T1:val,61.2
+2026-11-03,T1,toy-test.h5ad,T1:test,58.3
