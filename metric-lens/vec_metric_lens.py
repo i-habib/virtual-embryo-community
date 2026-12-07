@@ -92,7 +92,12 @@ BOARDS: Dict[str, Dict[str, Any]] = {
 
 
 def _is_number(x: Any) -> bool:
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(float(x))
+    if not isinstance(x, (int, float)) or isinstance(x, bool):
+        return False
+    try:
+        return math.isfinite(x)
+    except OverflowError:
+        return False
 
 
 def _scored_value(x: float, direction: str) -> float:
@@ -180,8 +185,14 @@ def board_score(metrics: Dict[str, Any], board: str, boards: Dict[str, Any] = BO
     spec = boards[board]["metrics"]
     rows = []
     total = 0.0
+    missing = []
+    invalid = []
     for name, mspec in spec.items():
         raw = metrics.get(name)
+        if raw is None:
+            missing.append(name)
+        elif not _is_number(raw):
+            invalid.append(name)
         skill = metric_skill(raw, mspec)
         contribution = 100.0 * mspec["weight"] * skill
         total += contribution
@@ -194,7 +205,17 @@ def board_score(metrics: Dict[str, Any], board: str, boards: Dict[str, Any] = BO
             "points": contribution,
             "max_points": 100.0 * mspec["weight"],
         })
-    return {"board": board, "score": total, "rows": rows}
+    return {
+        "board": board,
+        "score": total,
+        "rows": rows,
+        "coverage": {
+            "finite": len(spec) - len(missing) - len(invalid),
+            "expected": len(spec),
+            "missing": missing,
+            "invalid": invalid,
+        },
+    }
 
 
 def _raw_at_fraction_to_ceiling(raw: Any, spec: Dict[str, Any], frac: float) -> float:
@@ -281,6 +302,14 @@ def render_markdown(metrics: Dict[str, Any], board: str, boards: Dict[str, Any] 
         "| Metric | Raw | Skill | Weight | Points | Points left |",
         "|---|---:|---:|---:|---:|---:|",
     ]
+    coverage = result["coverage"]
+    if coverage["finite"] != coverage["expected"]:
+        unavailable = ", ".join(coverage["missing"] + coverage["invalid"])
+        lines[4:4] = [
+            f"> **Partial input.** {coverage['finite']} of {coverage['expected']} ranked metrics have "
+            f"finite values. These fields contribute zero to the total above: {unavailable}.",
+            "",
+        ]
     for r in result["rows"]:
         lines.append(
             f"| {r['metric']} ({r['label']}) | {_fmt_raw(r['raw'])} | {r['skill']:.3f} | "
@@ -321,6 +350,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     )
     ap.add_argument("--markdown", type=Path, help="write a Markdown report")
     ap.add_argument("--json", dest="json_out", type=Path, help="write machine-readable analysis JSON")
+    ap.add_argument("--require-complete", action="store_true", help="reject missing or invalid ranked metrics")
     args = ap.parse_args(argv)
 
     boards: Dict[str, Any] = BOARDS
@@ -339,8 +369,15 @@ def main(argv: Optional[List[str]] = None) -> None:
     elif args.board not in BOARDS:
         ap.error(f"unknown board {args.board!r}; choose one of: {', '.join(sorted(BOARDS))}")
 
-    metrics = load_metrics(args.input)
+    try:
+        metrics = load_metrics(args.input)
+    except (OSError, ValueError) as exc:
+        ap.error(f"input: {exc}")
     result = board_score(metrics, args.board, boards)
+    coverage = result["coverage"]
+    if args.require_complete and coverage["finite"] != coverage["expected"]:
+        unavailable = ", ".join(coverage["missing"] + coverage["invalid"])
+        ap.error(f"missing or invalid ranked metrics: {unavailable}")
     result["anchor_source"] = anchor_source
     result["counterfactual_ceiling"] = counterfactuals(metrics, args.board, 1.0, boards)
     text = render_markdown(metrics, args.board, boards, anchor_source)

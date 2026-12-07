@@ -64,7 +64,7 @@ In this example, `de_score` has the most points left (13.27), so response gene r
 - A `veckit` result with a top-level `metrics` object, or a bare JSON object that maps metric names to values.
 - A board key: `T1:val`, `T2:embryo:val_interp`, `T2:heart:val_interp`, `T2:heart:val_extrap`, or `T3:gata4`.
 
-Metrics that have no published anchor for the board are ignored. Missing or non-finite values count as skill 0.
+Metrics that have no published anchor for the board are ignored. Missing or non-finite values count as skill 0. The report marks partial input. Use [`--require-complete`](INPUT_COVERAGE.md) for batch reports that require every ranked metric.
 
 Optional outputs:
 

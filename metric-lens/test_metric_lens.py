@@ -78,7 +78,7 @@ def test_skill_is_clipped_at_one_for_abs_and_lower_metrics():
 
 def test_nan_inf_none_and_bool_score_zero():
     spec = BOARDS["T1:val"]["metrics"]["de_score"]
-    for raw in (float("nan"), float("inf"), None, True, "0.5"):
+    for raw in (float("nan"), float("inf"), None, True, "0.5", 10**400):
         assert metric_skill(raw, spec) == 0.0, raw
 
 
@@ -198,3 +198,37 @@ def test_real_index_matches_builtin_anchors():
             assert spec["metrics"][name]["floor"] == m["floor"], (board, name)
             assert spec["metrics"][name]["ceiling"] == m["ceiling"], (board, name)
         _assert_floor_ceiling_reconstruct(board, spec)
+
+
+def test_partial_report_states_coverage_and_keeps_legacy_score(tmp_path, capsys):
+    board = "T1:val"
+    ranked = BOARDS[board]["metrics"]
+    first, second = list(ranked)[:2]
+    path = tmp_path / "partial.json"
+    path.write_text(json.dumps({first: ranked[first]["ceiling"], second: "invalid"}))
+    report = tmp_path / "report.json"
+
+    main([str(path), "--board", board, "--json", str(report)])
+
+    assert f"1 of {len(ranked)} ranked metrics have finite values" in capsys.readouterr().out
+    payload = json.loads(report.read_text())
+    assert payload["coverage"] == {
+        "finite": 1,
+        "expected": len(ranked),
+        "missing": list(ranked)[2:],
+        "invalid": [second],
+    }
+    assert payload["score"] == pytest.approx(ranked[first]["weight"] * 100)
+
+
+def test_require_complete_does_not_write_partial_outputs(tmp_path, capsys):
+    path = tmp_path / "partial.json"
+    path.write_text("{}")
+    report = tmp_path / "report.json"
+
+    with pytest.raises(SystemExit) as exc:
+        main([str(path), "--board", "T1:val", "--require-complete", "--json", str(report)])
+
+    assert exc.value.code == 2
+    assert "missing or invalid ranked metrics" in capsys.readouterr().err
+    assert not report.exists()
