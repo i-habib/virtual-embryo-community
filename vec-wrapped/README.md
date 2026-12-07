@@ -6,6 +6,8 @@ A static, offline recap of the Virtual Embryo public leaderboard, built from the
 
 Download [dist/index.html](dist/index.html) and open it in a browser. Search for a team to see its dated highlights and copy its recap. The archive predates the official results.
 
+[Clean-checkout reproduction report](../reproduction-case-study/REPORT.md) records a byte-for-byte rebuild and the environment used.
+
 ## Build and check
 
 ```
