@@ -175,7 +175,7 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     <section class="panel" aria-labelledby="exp-h">
       <h2 id="exp-h">3. Export recap</h2>
-      <p class="note">Downloads a Markdown file that reflects the current filters. It is created in this page and saved by your browser.</p>
+      <p class="note">Downloads a Markdown recap of the selected entries. Best values are recomputed from that selection. Review the included labels and notes before sharing.</p>
       <button type="button" id="export">Download recap (.md)</button>
     </section>
   </div>
@@ -588,12 +588,10 @@ function describeFilters(f = {}) {
 
 function buildRecap(allEntries, filters = {}, meta = {}) {
   const annotated = annotateEntries(allEntries);
-  const visible = filterEntries(annotated, filters);
+  const visible = annotateEntries(filterEntries(annotated, filters));
   const lines = [];
   lines.push(`# ${mdText(meta.title || "Experiment history recap")}`, "");
-  lines.push(`Source file: ${mdText(meta.source || "not recorded")}`);
-  lines.push(`Showing ${visible.length} of ${annotated.length} entries.`);
-  lines.push(`Filters: ${mdText(describeFilters(filters))}`, "");
+  lines.push(`Entries in this recap: ${visible.length}.`, "");
 
   const decisions = visible.filter((e) => e.type === "decision");
   lines.push("## Decisions", "");
@@ -606,7 +604,7 @@ function buildRecap(allEntries, filters = {}, meta = {}) {
   const metrics = metricNames(visible);
   lines.push("## Results by metric", "");
   if (!metrics.length) lines.push("None in this view.", "");
-  const summaries = new Map(metricSummaries(annotated).map((s) => [s.metric, s]));
+  const summaries = new Map(metricSummaries(visible).map((s) => [s.metric, s]));
   for (const metric of metrics) {
     const rows = visible.filter((e) => e.type === "result" && e.metric === metric);
     const direction = rows[0].direction;
@@ -618,7 +616,7 @@ function buildRecap(allEntries, filters = {}, meta = {}) {
     }
     const s = summaries.get(metric);
     if (s && s.best) {
-      lines.push("", `Best in full history: ${s.best.value} (${mdText(s.best.label)}, ${s.best.date}).`);
+      lines.push("", `Best in this recap: ${s.best.value} (${mdText(s.best.label)}, ${s.best.date}).`);
     }
     lines.push("");
   }
@@ -884,7 +882,7 @@ function buildRecap(allEntries, filters = {}, meta = {}) {
   function exportRecap() {
     if (!state.entries) return;
     readFilters();
-    const text = buildRecap(state.entries, state.filters, { source: state.source, title: "Experiment history recap" });
+    const text = buildRecap(state.entries, state.filters, { title: "Experiment history recap" });
     const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = el("a", { href: url, download: "experiment-recap.md" });

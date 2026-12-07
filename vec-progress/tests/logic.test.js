@@ -251,15 +251,15 @@ test("summaries: best per metric uses the whole history", () => {
   assert.equal(s.runtime_s.count, 6);
 });
 
-test("recap: decisions, one table per metric, best line, and the filter description", () => {
+test("recap: decisions, one table per metric, and selected best", () => {
   const r = api.parseHistory("fictional_history.csv", csvFixture);
   const md = api.buildRecap(r.entries, { metric: "accuracy", from: "2026-01-01" }, { source: "fictional_history.csv" });
   assert.match(md, /^# Experiment history recap/);
-  assert.match(md, /Showing 6 of 22 entries\./);
-  assert.match(md, /Filters: metric = accuracy; from 2026-01-01/);
+  assert.match(md, /Entries in this recap: 6\./);
+  assert.doesNotMatch(md, /fictional_history\.csv/);
   assert.match(md, /### accuracy \(higher is better\)/);
   assert.match(md, /\| 2026-02-02 \| Small ensemble \(3 models\) \| 0\.79 \| 0\.79 \| yes \|/);
-  assert.match(md, /Best in full history: 0\.79 \(Small ensemble \(3 models\), 2026-02-02\)\./);
+  assert.match(md, /Best in this recap: 0\.79 \(Small ensemble \(3 models\), 2026-02-02\)\./);
   assert.doesNotMatch(md, /### runtime_s/);
   const full = api.buildRecap(r.entries, {}, {});
   assert.match(full, /- 2026-01-05: Adopt character n-gram features \(Word features were too sparse on the toy set\)/);
@@ -287,4 +287,16 @@ test("limits: oversized text is refused before parsing", () => {
   const r = api.parseHistory("a.csv", big);
   assert.equal(r.ok, false);
   assert.match(r.errors[0].message, /larger than 5 MB/);
+});
+
+
+test("shared recap omits filtered labels and scores and recomputes best values", () => {
+  const entries = [
+    { id: "a", date: "2026-01-01", type: "result", label: "private label", metric: "score", direction: "higher", value: 99, note: "private notes" },
+    { id: "b", date: "2026-01-02", type: "result", label: "public result", metric: "score", direction: "higher", value: 12, note: "" },
+  ];
+  const md = api.buildRecap(entries, { from: "2026-01-02" }, { source: "private.csv" });
+  assert.doesNotMatch(md, /private|99|1 of 2/);
+  assert.match(md, /12 \| 12 \| yes/);
+  assert.match(md, /Best in this recap: 12/);
 });
