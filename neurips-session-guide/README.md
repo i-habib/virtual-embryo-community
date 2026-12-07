@@ -32,3 +32,8 @@ Question to check after the talk:
 ```
 
 After the session, use the organisers’ published results for final placements. For a retrospective about leaderboard history, cite the specific dated capture you used. [Challenge timeline](https://virtualembryo.ai/challenge/timeline) · [Archive citation tool](../post-contest-citations/)
+
+## Plan your Atlanta visit
+
+- [Nearby events](atlanta-events.md) includes a Saturday plan around VEC and a Sunday option.
+- [Budget travel](atlanta-budget-travel.md) covers the flight search, conference hotels, MARTA, and a worksheet for comparing complete trip costs.
