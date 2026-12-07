@@ -1,0 +1,41 @@
+stage,rep,status,exit,wall_s,user_s,sys_s,maxrss_kb,loadavg_before,stdout_lines,out_files,out_bytes,out_digest,match_committed,stderr_tail
+wrapped_build,1,ok,0,0.38,0.34,0.04,52056,1.06,1,2,1325496,04927edb800b31b81138da68d1f1a668e2762fb5b7a84118b8a8d8d1311ddb35,true,
+wrapped_tests,1,ok,0,2.05,1.92,0.14,67008,1.06,0,0,0,,, | OK
+anatomy_build,1,ok,0,0.28,0.24,0.03,36476,1.06,6,1,502616,072d0f94f18f040ea965864624e2f14d05bf9924199edfb318b9341ff4092988,true,
+coverage_audit,1,ok,0,3.29,3.24,0.04,41768,1.06,1,6,32455,01739c0c9edc29028f31a76675d811aa23fbee64d9a3676c3cc135cc0431b2ea,true,
+coverage_tests,1,ok,0,0.08,0.06,0.01,20196,1.06,0,0,0,,, | OK
+release_audit,1,ok,0,0.16,0.13,0.03,33584,1.06,2,2,17886,476f4d7173f0a2c20c7aee5f3d7ed9b071c935a63caca5f43a3465a8fd323db6,true,
+release_tests,1,ok,0,0.07,0.06,0.01,15652,1.06,2,0,0,,, | OK
+anatomy_tests,1,skipped,,,,,,,,,,,,pytest not installed; test_build.py imports it
+wrapped_build,2,ok,0,0.37,0.32,0.04,52056,1.05,1,2,1325496,04927edb800b31b81138da68d1f1a668e2762fb5b7a84118b8a8d8d1311ddb35,true,
+wrapped_tests,2,ok,0,2.04,1.88,0.17,67004,1.05,0,0,0,,, | OK
+anatomy_build,2,ok,0,0.28,0.25,0.03,36472,1.05,6,1,502616,072d0f94f18f040ea965864624e2f14d05bf9924199edfb318b9341ff4092988,true,
+coverage_audit,2,ok,0,3.27,3.23,0.04,41760,1.05,1,6,32455,01739c0c9edc29028f31a76675d811aa23fbee64d9a3676c3cc135cc0431b2ea,true,
+coverage_tests,2,ok,0,0.07,0.06,0.01,20192,1.05,0,0,0,,, | OK
+release_audit,2,ok,0,0.16,0.13,0.03,33580,1.05,2,2,17886,476f4d7173f0a2c20c7aee5f3d7ed9b071c935a63caca5f43a3465a8fd323db6,true,
+release_tests,2,ok,0,0.07,0.06,0.01,15652,1.05,2,0,0,,, | OK
+anatomy_tests,2,skipped,,,,,,,,,,,,pytest not installed; test_build.py imports it
+wrapped_build,3,ok,0,0.37,0.33,0.04,52056,1.05,1,2,1325496,04927edb800b31b81138da68d1f1a668e2762fb5b7a84118b8a8d8d1311ddb35,true,
+wrapped_tests,3,ok,0,2.05,1.92,0.13,66872,1.05,0,0,0,,, | OK
+anatomy_build,3,ok,0,0.27,0.23,0.03,36476,1.05,6,1,502616,072d0f94f18f040ea965864624e2f14d05bf9924199edfb318b9341ff4092988,true,
+coverage_audit,3,ok,0,3.23,3.19,0.04,41764,1.05,1,6,32455,01739c0c9edc29028f31a76675d811aa23fbee64d9a3676c3cc135cc0431b2ea,true,
+coverage_tests,3,ok,0,0.08,0.06,0.01,20196,1.04,0,0,0,,, | OK
+release_audit,3,ok,0,0.16,0.13,0.02,33592,1.04,2,2,17886,476f4d7173f0a2c20c7aee5f3d7ed9b071c935a63caca5f43a3465a8fd323db6,true,
+release_tests,3,ok,0,0.07,0.06,0.01,15652,1.04,2,0,0,,, | OK
+anatomy_tests,3,skipped,,,,,,,,,,,,pytest not installed; test_build.py imports it
+wrapped_build,4,ok,0,0.37,0.33,0.04,52052,1.04,1,2,1325496,04927edb800b31b81138da68d1f1a668e2762fb5b7a84118b8a8d8d1311ddb35,true,
+wrapped_tests,4,ok,0,2.1,1.95,0.16,66720,1.04,0,0,0,,, | OK
+anatomy_build,4,ok,0,0.28,0.25,0.02,36464,1.12,6,1,502616,072d0f94f18f040ea965864624e2f14d05bf9924199edfb318b9341ff4092988,true,
+coverage_audit,4,ok,0,3.29,3.25,0.04,41764,1.12,1,6,32455,01739c0c9edc29028f31a76675d811aa23fbee64d9a3676c3cc135cc0431b2ea,true,
+coverage_tests,4,ok,0,0.08,0.05,0.02,20192,1.12,0,0,0,,, | OK
+release_audit,4,ok,0,0.16,0.13,0.02,33584,1.12,2,2,17886,476f4d7173f0a2c20c7aee5f3d7ed9b071c935a63caca5f43a3465a8fd323db6,true,
+release_tests,4,ok,0,0.08,0.06,0.01,15652,1.12,2,0,0,,, | OK
+anatomy_tests,4,skipped,,,,,,,,,,,,pytest not installed; test_build.py imports it
+wrapped_build,5,ok,0,0.38,0.32,0.05,52056,1.12,1,2,1325496,04927edb800b31b81138da68d1f1a668e2762fb5b7a84118b8a8d8d1311ddb35,true,
+wrapped_tests,5,ok,0,2.05,1.93,0.13,66876,1.12,0,0,0,,, | OK
+anatomy_build,5,ok,0,0.28,0.25,0.03,36476,1.11,6,1,502616,072d0f94f18f040ea965864624e2f14d05bf9924199edfb318b9341ff4092988,true,
+coverage_audit,5,ok,0,3.29,3.23,0.06,41760,1.11,1,6,32455,01739c0c9edc29028f31a76675d811aa23fbee64d9a3676c3cc135cc0431b2ea,true,
+coverage_tests,5,ok,0,0.07,0.06,0.01,20196,1.1,0,0,0,,, | OK
+release_audit,5,ok,0,0.16,0.13,0.02,33584,1.1,2,2,17886,476f4d7173f0a2c20c7aee5f3d7ed9b071c935a63caca5f43a3465a8fd323db6,true,
+release_tests,5,ok,0,0.07,0.06,0.01,15652,1.1,2,0,0,,, | OK
+anatomy_tests,5,skipped,,,,,,,,,,,,pytest not installed; test_build.py imports it

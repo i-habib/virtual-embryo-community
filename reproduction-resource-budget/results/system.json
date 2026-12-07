@@ -1,0 +1,21 @@
+{
+  "uname": "Linux 7.0.0-1013-oracle #13~24.04.1-Ubuntu SMP PREEMPT Fri Sep 25 09:43:58 UTC 2026 aarch64 aarch64",
+  "machine": "aarch64",
+  "python": "3.12.3",
+  "python_executable": "/usr/bin/python3",
+  "git": "git version 2.43.0",
+  "gnu_time": "time (GNU Time) UNKNOWN",
+  "cpu": "Model name:                              Neoverse-N1",
+  "logical_cpus": 4,
+  "mem_total_mb": 23973,
+  "loadavg_at_start": [
+    "1.06",
+    "0.67",
+    "0.34"
+  ],
+  "disk_free_gb_at_start": 87.6,
+  "repo_commit": "cf9b64944fcf769d88797c480dbc77cf65bbfcf8",
+  "repo_tracked_files": "568",
+  "network": "none used by any measured command",
+  "virtualization": "kvm"
+}
