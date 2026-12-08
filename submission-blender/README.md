@@ -4,7 +4,8 @@
 
 ## Run a toy example
 
-From this directory, [install the package](#install) and run:
+From this directory, [install the package](#install) and run the
+[toy example](examples/toy_blend.py):
 
 ```bash
 python examples/toy_blend.py
@@ -12,7 +13,10 @@ python examples/toy_blend.py
 
 The example creates temporary files from two invented three-row matrices, runs
 the same command-line blend used below, and opens the saved result. The output
-column means are `[7.0, 14.0]`, the means of the first input.
+column means are `[7.0, 14.0]`, the means of the first input. It prints the
+sidecar JSON from the CLI first, then the column-means line. It needs the
+package dependencies (`anndata`, `numpy`, `scipy`, `scikit-learn`), so the
+install step above comes first.
 
 ## Blend methods
 

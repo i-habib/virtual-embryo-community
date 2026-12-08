@@ -68,7 +68,7 @@ Rows where the guess is blank, including every heart file whose name mentions bo
 ```bash
 python rescore.py \
   --submissions submissions.csv \
-  --search ~/Downloads/vec-files ~/Projects/vec-runs \
+  --search path/to/team-files path/to/other-runs \
   --boards boards.json \
   --protocol board --seeds 3 \
   --out results/

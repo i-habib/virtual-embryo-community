@@ -65,7 +65,7 @@ E10.5 任务 1、E7.5 胚胎、E8.5 心脏插值、E10.5 心脏外推以及 Gata
 ```bash
 python rescore.py \
   --submissions submissions.csv \
-  --search ~/Downloads/vec-files ~/Projects/vec-runs \
+  --search path/to/team-files path/to/other-runs \
   --boards boards.json \
   --protocol board --seeds 3 \
   --out results/
